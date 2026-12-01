@@ -21,6 +21,14 @@ import java.util.Random;
  * cache directory on first use because SoundPool loads from files only, then kept
  * in a SoundPool for low-latency playback.
  */
+/**
+ * Small SoundPool wrapper for the bundled mechanical key packs.
+ *
+ * <p>Audio assets live in the APK and are loaded lazily when a pack is first used.
+ * The player does not decide whether the device is muted; {@link LatinIME} owns
+ * that policy and calls this class only when a click should be attempted. All
+ * sounds use short, local samples and never touch the network or user files.
+ */
 public class KeySoundPlayer {
     private static final String TAG = "HK/KeySound";
 

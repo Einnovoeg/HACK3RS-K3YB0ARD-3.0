@@ -1,34 +1,38 @@
 ---
 name: Bug report
-about: Report a defect
+about: Report a defect in HACK3RS K3YB0ARD 3.0.17
 title: ''
 labels: ''
 assignees: ''
 
 ---
 
-**WARNING:** *This is a rather ancient project that was originally developed back in 2011 based on the Android 2.3 (Gingerbread) AOSP keyboard. While it still works as-is for many users, it would need some major rewrites to work with newer APIs, and some features such as language switching or popup keys don't work right on modern Android systems. I'm not currently planning on significant updates, and it's possible that it will stop working on modern devices or will no longer be updateable via the Google Play store due to minimum API level requirements. As of Aug 2024, Play Store requires targeting API level 33 (Android 13), while the code was written for API level 9 (Android 2.3) from 2011.*
-
 **Describe the bug**
-A clear and concise description of what the bug is.
+A clear and concise description of what went wrong.
 
-**To Reproduce**
-Steps to reproduce the behavior:
-1. Go to '...'
-2. Click on '....'
-3. Scroll down to '....'
-4. See error
+**Steps to reproduce**
+1. Open the keyboard in ...
+2. Tap or change ...
+3. See ...
 
-**Expected behavior**
-A clear and concise description of what you expected to happen.
+**Expected behaviour**
+What should have happened instead.
 
-**Screenshots**
-If applicable, add screenshots to help explain your problem.
+**Keyboard and device**
+- App version (Settings → Debugging → Version):
+- Android version:
+- Device model:
+- Display size / orientation:
+- Theme, background image and animation effect:
 
-**Smartphone (please complete the following information):**
- - Device: [e.g. Pixel 3]
- - OS: [e.g. Android 10]
- - App version [e.g. 1.41.1]
+**Does it still happen with a clean look?**
+Please check with the default theme, no background image and no animation before
+reporting. Say whether the bug remains.
+
+**Screenshots or recording**
+If it is visual, add an image or short recording. Remove personal text, contact
+details, notifications and device identifiers first.
 
 **Additional context**
-Add any other context about the problem here.
+Anything else that helps reproduce it. Do not include passwords, API keys,
+keystores or private logs.

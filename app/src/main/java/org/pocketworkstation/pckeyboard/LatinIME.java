@@ -86,7 +86,21 @@ import java.util.regex.Pattern;
 import java.util.regex.Matcher;
 
 /**
- * Input method implementation for Qwerty'ish keyboard.
+ * Main input-method service for the keyboard.
+ *
+ * <p>This class is the boundary between Android's input-method framework and the
+ * custom-drawn keyboard views. It owns the IME lifecycle, editor/input-type
+ * handling, dictionary and suggestion state, modifier state, text commits and
+ * the optional sound, haptic, clipboard, speech and notification integrations.
+ * The drawing and hit-testing code lives in {@link LatinKeyboardBaseView} and the
+ * theme/layout selection lives in {@link KeyboardSwitcher}.
+ *
+ * <p>Security and privacy notes: keyboard input is sent only through the active
+ * {@link InputConnection}; the service does not write text to disk, a network or
+ * logs. Clipboard history, macros, snippets and downloaded fonts are private app
+ * files. Network access is used only by the explicit font-library download path.
+ * Password fields disable suggestions and the voice button where the platform
+ * marks the field as a password.
  */
 public class LatinIME extends InputMethodService implements
         ComposeSequencing,
@@ -761,11 +775,6 @@ public class LatinIME extends InputMethodService implements
         return inputView;
     }
 
-    /**
-     * Narrows the keyboard to one side so it can be reached with one thumb.
-     * Called whenever the view gets a new keyboard, including theme and
-     * language changes, so the empty side never comes back unexpectedly.
-     */
     /** Called after per-key overrides change so the live keyboard refreshes. */
     static void refreshKeyOverrides() {
         LatinIME ime = sInstance;
@@ -774,21 +783,42 @@ public class LatinIME extends InputMethodService implements
         }
     }
 
+    static final float ONE_HANDED_WIDTH_FRACTION = 0.88f;
+
+    /**
+     * Narrows the keyboard to one side so it can be reached with one thumb.
+     * Called whenever the view gets a new keyboard, including theme and
+     * language changes, so the empty side never comes back unexpectedly.
+     */
     static void applyOneHanded(View view, Context context) {
         if (view == null) return;
-        String mode = PreferenceManager.getDefaultSharedPreferences(context)
-                .getString("pref_one_handed", "off");
+        String mode = sKeyboardSettings == null ? null : sKeyboardSettings.oneHandedMode;
+        if (mode == null) {
+            mode = PreferenceManager.getDefaultSharedPreferences(context)
+                    .getString("pref_one_handed", "off");
+        }
+        int width = view.getWidth();
+        if (width <= 0) {
+            width = context.getResources().getDisplayMetrics().widthPixels;
+        }
+        final int inset = Math.round(4f * context.getResources()
+                .getDisplayMetrics().density);
+        final int contentWidth = Math.max(1, width - 2 * inset);
         int pad = 0;
         float scale = 1f;
         if ("left".equals(mode) || "right".equals(mode)) {
-            pad = (int) (context.getResources().getDisplayMetrics().widthPixels * 0.24f);
-            scale = 0.76f;
+            pad = Math.round(contentWidth * (1f - ONE_HANDED_WIDTH_FRACTION));
+            scale = ONE_HANDED_WIDTH_FRACTION;
         }
-        int left = "right".equals(mode) ? pad : 0;
-        int right = "left".equals(mode) ? pad : 0;
+        int left = inset + ("right".equals(mode) ? pad : 0);
+        int right = inset + ("left".equals(mode) ? pad : 0);
         view.setPadding(left, view.getPaddingTop(), right, view.getPaddingBottom());
         if (view instanceof LatinKeyboardBaseView) {
-            ((LatinKeyboardBaseView) view).setHorizontalScale(scale);
+            LatinKeyboardBaseView keyboardView = (LatinKeyboardBaseView) view;
+            // Reset from the XML geometry first so rotating, changing theme, or
+            // toggling one-handed mode cannot compound a previous scale.
+            keyboardView.resetKeyboardToWidth(contentWidth);
+            keyboardView.setHorizontalScale(scale);
         }
     }
 
@@ -3251,7 +3281,10 @@ public class LatinIME extends InputMethodService implements
             // next input session to parse the layout again.
             mKeyboardSwitcher.makeKeyboards(true);
         }
-        if ("pref_one_handed".equals(key)) {
+        if ("pref_one_handed".equals(key) || "pref_one_handed_number_row".equals(key)) {
+            // The row is removed while the keyboard is built, so refresh the
+            // visible keyboard rather than only changing its padding.
+            mKeyboardSwitcher.refreshKeyboards();
             applyOneHanded(mKeyboardSwitcher.getInputView(), this);
         }
     }
@@ -3562,7 +3595,7 @@ public class LatinIME extends InputMethodService implements
                     "pref_key_tracking"));
 
     /** Reads the persisted tuning prefs and applies them to the live keyboard. */
-    private void applyTuning() {
+    void applyTuning() {
         if (mKeyboardSwitcher == null) return;
         LatinKeyboardView view = mKeyboardSwitcher.getInputView();
         if (view == null) return;
@@ -3673,16 +3706,19 @@ public class LatinIME extends InputMethodService implements
         }
     }
 
+    /**
+     * Plays or suppresses feedback for one key event. The mute decision is made
+     * per press because some OEMs do not deliver volume/ringer broadcasts to an
+     * already-visible IME window; relying on a cached value made the keyboard
+     * keep clicks silent after the user unmuted the phone.
+     */
     private void playKeyClick(int primaryCode) {
         mSpeakKeys = PreferenceManager.getDefaultSharedPreferences(this)
                 .getBoolean("pref_speak_keys", false);
-        // if mAudioManager is null, we don't have the ringer state yet
-        // mAudioManager will be set by updateRingerMode
-        if (mAudioManager == null) {
-            if (mKeyboardSwitcher.getInputView() != null) {
-                updateRingerMode();
-            }
-        }
+        // Volume and ringer broadcasts are not delivered consistently on every
+        // OEM build, especially while an IME window is already visible. Read the
+        // current state for each tap so mute/unmute takes effect immediately.
+        updateRingerMode();
         if (mSoundOn && !mSilentMode) {
             // FIXME: Volume and enable should come from UI settings
             // FIXME: These should be triggered after auto-repeat logic
@@ -3816,6 +3852,11 @@ public class LatinIME extends InputMethodService implements
         handleClose();
     }
 
+    /**
+     * Re-reads the user-visible feedback, prediction, voice and language settings.
+     * Called when an input view starts and after preference changes; keeping this
+     * in one place ensures a restarted keyboard cannot retain stale state.
+     */
     private void loadSettings() {
         // Get the settings preferences
         SharedPreferences sp = PreferenceManager

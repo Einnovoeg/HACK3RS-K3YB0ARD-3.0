@@ -1,206 +1,225 @@
-# HACK3RS K3YB0ARD 3.0
+# HACK3RS K3YB0ARD 3.0.17
 
-A five-row, PC-style soft keyboard for Android, rebuilt for modern devices with a
-clean Material look, deep visual customisation, and the desktop keys Android
-keyboards usually leave out: **Esc, Tab, Ctrl, Alt, arrows, a real function row and
-a five-row layout** that fits terminals, SSH clients and remote desktops.
+A five-row, PC-style soft keyboard for Android, rebuilt for modern devices with
+a clean Material look, deep visual customisation, and the desktop keys Android
+keyboards usually leave out: **Esc, Tab, Ctrl, Alt, arrows, a real function row
+and a five-row layout** for terminals, SSH clients and remote desktops.
 
 This is a fork of the original [Hacker's Keyboard](https://github.com/klausw/hackerskeyboard)
-by Klaus Weidner, which in turn descends from the AOSP Gingerbread keyboard. The
-upstream project name is kept in the credits; this fork ships as HACK3RS K3YB0ARD 3.0. See
+by Klaus Weidner and contributors, which in turn descends from the AOSP
+Gingerbread keyboard. The upstream project name is kept in the credits; this fork
+ships as HACK3RS K3YB0ARD 3.0.17. See
 [Credits and licences](#credits-and-licences).
 
-[![Add to Obtainium](https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_beta.svg)](https://obtainium.imranr.dev/redirect?r=obtainium://add/https%3A%2F%2Fgithub.com%2FEinnovoeg%2Fhackerskeyboard)
+[![Add to Obtainium](https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_beta.svg)](https://obtainium.imranr.dev/)
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/einnovoeg)
 
 ---
 
-## What you get
+## What it does
 
 **A real keyboard layout**
+
 - Five-row QWERTY, AZERTY and Dvorak layouts, switchable in Settings.
 - Dedicated Esc, Tab, Ctrl, Alt/Meta, function row and arrow cluster.
-- Multi-touch modifiers (hold Ctrl with one thumb and type with the other).
+- Multi-touch modifiers: hold Ctrl with one thumb and type with the other.
 - Long-press popups for accents, symbols and alternate characters.
 - Compact and phone layouts for smaller screens and landscape use.
 
-**Looks**
+**Appearance**
+
 - **36 themes**, including modern dark/light/OLED, glass, wood, ocean, forest,
   nebula, carbon, the 3.0 palettes Lagoon, Ember, Cobalt, Blossom, Glacier and
-  Obsidian, plus six additional palettes: Orchid, Reef, Crimson, Arctic, Graphite
-  and Solar.
-- **32 high-resolution background images**, including eight new 2160 × 4800
-  artworks: Abyss, Solar corona, Orchid bloom, Brushed titanium, Reef light,
-  Volcanic fissures, Arctic ice and Mirage dunes.
-- **18 background animations**: matrix rain, starfield, aurora, scanlines, rain,
-  bubbles, neon grid, fireflies, plasma, snow, vortex, ripples, light beams, liquid
-  flow, constellation, lava lamp, tidal waves and meteor shower.
-- **Animation speed (0.2×–3×) and intensity (10–100%)** apply to every background
-  effect, not just one style.
-- Per-element styling: key glyph style, key cap style, key letter colour, font,
-  corner radius, opacity, shadow depth, shadow softness, accent colour, hint colour
-  and label scaling.
+  Obsidian, plus Orchid, Reef, Crimson, Arctic, Graphite and Solar.
+- **32 high-resolution bundled background images**, including 20 at
+  2160 × 4800 and 12 at 1440 × 3200: Abyss, Solar corona, Orchid bloom, Brushed
+  titanium, Reef light, Volcanic fissures, Arctic ice and Mirage dunes among them.
+- **18 background animations plus None** — matrix rain, starfield, aurora,
+  scanlines, rain, bubbles, neon grid, fireflies, plasma, snow, vortex, ripples,
+  light beams, liquid flow, constellation, lava lamp, tidal waves and meteor
+  shower. Speed (0.2×–3×), intensity (10–100%) and background dim are adjustable.
+- **Nine key-press effects plus None**, eight accent colours, and RGB lighting
+  with Rainbow, Breathing, Wave, Reactive press and Static colour modes.
+- Per-element styling: glyph style, cap style, letter colour, font, corner radius,
+  opacity, shadow depth, shadow softness and label scaling.
 - **Font library** with 13 downloadable Google Fonts — Space Mono, Bebas Neue,
-  Anton, Press Start 2P, VT323, Righteous, Russo One, Pacifico, Lobster, Audiowide,
-  Archivo Black, Playfair Display and Oswald — each previewed before download.
-- **Nine key-press effects** — Glow, Ripple, Neon edge, Spark burst, Rainbow flash,
-  Scanline sweep, Starlight and Shockwave, plus None — with an optional accent
-  colour independent of the theme.
-- **RGB keyboard lighting** — Rainbow, Breathing, Wave, Reactive press and Static
-  colour modes, with speed, base hue and brightness controls.
-- **Vial-style per-layer key remapping** — give any key on any board a different
-  character or a special action (Shift, Backspace, Enter, Space, layer switch,
-  emoji, settings, clipboard, voice, arrows, macros and more), with the current
-  binding shown, per-layer overrides, optional label/colour styling, and individual
-  or global reset.
+  Anton, Press Start 2P, VT323, Righteous, Russo One, Pacifico, Lobster,
+  Audiowide, Archivo Black, Playfair Display and Oswald — previewed before download.
+- **Vial-style per-layer key remapping** for letters, symbols, compact and phone
+  boards, including optional label and colour overrides.
 
-**Useful extras**
-- Gamepad panel that emits real controller key events, with Xbox/Switch/PlayStation
-  glyph sets, its own theme and background, and side swapping.
+**Workflow extras**
+
+- Grouped, searchable settings hub with eight screens and a live keyboard preview.
+- Gamepad panel that emits controller key events, with Xbox/Switch/PlayStation
+  glyph sets, its own theme/background and side swapping.
 - Clipboard history, text snippets, macros and per-app theme rules.
-- Adjustable keyboard height (with pinch-to-resize), one-handed mode, key sounds
-  (including a mute-when-device-muted guard) and haptics.
-- Full-text search across every setting.
-- Settings preview that shows the real keyboard as you change things.
-- A Konami code easter egg on the gamepad panel.
-
-## Screenshots
-
-| Keyboard | 32 background images | Hackerman easter egg |
-| --- | --- | --- |
-| ![Keyboard](docs/screenshots/keyboard.png) | ![Backgrounds](docs/screenshots/backgrounds.png) | ![Hackerman](docs/screenshots/hackerman.png) |
+- Adjustable height, one-handed mode, key sounds (ten mechanical packs, system
+  tone or spoken letters), haptics and a mute-when-device-muted guard.
+- Adaptive launcher icon, portrait/landscape layouts and no ads or telemetry.
 
 ## Install
 
-### From a release (recommended)
+### From a release
 
-1. Download `hack3rs-keyboard-3.0.apk` from the [Releases](../../releases) page.
-2. Install it (allow "install unknown apps" for your browser or file manager if
-   asked).
-3. Open **HACK3RS K3YB0ARD 3.0** and follow the two setup buttons: enable the
-   keyboard in system settings, then select it as the current keyboard.
+1. Download `hack3rs-keyboard-3.0.17.apk` from the
+   [Releases](../../releases) page.
+2. Install it. Allow “install unknown apps” for your browser or file manager if
+   prompted.
+3. Open **HACK3RS K3YB0ARD 3.0.17** and follow the setup buttons: enable the
+   keyboard in Android settings, then select it as the current keyboard.
 
-### With Obtainium (automatic updates)
+### With Obtainium
 
-Tap the Obtainium badge above, or add this repository URL manually in
-[Obtainium](https://github.com/ImranR98/Obtainium).
+The badge at the top opens [Obtainium](https://github.com/ImranR98/Obtainium).
+Add this repository's GitHub URL in Obtainium to receive future release updates.
+The badge intentionally uses the generic Obtainium landing page so the repository
+contains no account-specific links.
 
 ### Build from source
 
-Requirements: JDK 17, Android SDK with platform 35+, and an internet connection for
-the first Gradle run.
+**Requirements**
+
+- JDK 17.
+- Android SDK with platform 37 and build-tools 35+.
+- Android NDK 28.2.13676358 and CMake 3.22.1.
+- Internet access on the first Gradle run.
 
 ```bash
-git clone <this repository>
+git clone <your-fork-url>
 cd hackerskeyboard
 echo "sdk.dir=$ANDROID_HOME" > local.properties
 ./gradlew :app:assembleDebug
-adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-The debug APK is unsigned for release purposes; use your own keystore to build a
-release variant.
+Or build an unsigned release APK and sign it with your own keystore:
+
+```bash
+./gradlew :app:assembleRelease
+$ANDROID_HOME/build-tools/37.0.0/apksigner sign \
+  --ks /path/to/your-keystore.jks \
+  --out hack3rs-keyboard-3.0.17.apk \
+  app/build/outputs/apk/release/app-release-unsigned.apk
+```
+
+See [DEPENDENCIES.md](DEPENDENCIES.md) for the full dependency and version list.
 
 ### Enable the keyboard
 
 1. **Settings → System → Languages & input → On-screen keyboard → Manage keyboards**
-   and enable **HACK3RS K3YB0ARD 3.0**.
-2. Choose it from the keyboard switcher, or set it as the default input method.
-3. To use it only sometimes, keep your normal keyboard as default and switch with
-   the keyboard button in the navigation bar.
+   and enable **HACK3RS K3YB0ARD 3.0.17**.
+2. Select it from the keyboard switcher or set it as the default input method.
+3. To use it only sometimes, keep another keyboard as default and switch with the
+   keyboard button in the navigation bar.
 
 ## Using it
 
-- **Modifiers**: tap Ctrl/Alt/Fn once to latch them for the next key, or hold them
+- **Modifiers:** tap Ctrl/Alt/Fn once to latch them for the next key, or hold them
   with another finger.
-- **Arrows and Tab** behave like hardware keys; they work in terminals, editors and
-  text fields.
+- **Arrows and Tab** behave like hardware keys in terminals, editors and text
+  fields.
 - **Gesture typing is not included** — this is a precision keyboard, not a
-  swipe-typing one.
-- **Height**: drag the top edge of the keyboard, or use Settings → Keyboard height.
-- **Gamepad**: tap the ⌘ key on the bottom row, then **Gamepad**. Every button sends
-  a real `KEYCODE_BUTTON_*` / `KEYCODE_DPAD_*` event, so emulators and games see a
-  controller. Enter ↑ ↑ ↓ ↓ ← → ← → B A for a surprise.
+  swipe-typing keyboard.
+- **Height:** drag the top edge of the keyboard, or use Settings → Keyboard height.
+- **Gamepad:** tap the ⌘ key on the bottom row, then **Gamepad**. Every button
+  sends a real `KEYCODE_BUTTON_*` / `KEYCODE_DPAD_*` event. Enter
+  ↑ ↑ ↓ ↓ ← → ← → B A for a surprise.
 
-Full documentation of every setting lives in the [settings guide](docs/SETTINGS.md).
+The complete settings reference is in [docs/SETTINGS.md](docs/SETTINGS.md).
 
 ## Settings overview
 
-Settings are now a grouped hub, searchable and previewed live:
+Settings are a grouped hub, searchable and previewed live:
 
 - **Theme & background** — 36 themes, 32 background images, 18 animations with
-  speed and intensity, dimming, key-press effects, accent colour and RGB lighting.
+  speed/intensity, dimming, key-press effects, accent colour and RGB lighting.
 - **Layout & sizing** — portrait/landscape modes and heights, QWERTY/AZERTY/Dvorak,
   one-handed mode, label/suggestion scaling, fifth-row height, settings and voice
   keys.
 - **Keys & remapping** — per-layer key remapping, glyph/style/colour/font, bold,
-  tracking, hints, radius, opacity, shadow depth, shadow softness, the downloadable
-  font library, key behaviour and long-press controls.
-- **Typing & prediction** — input languages, suggestions, autocorrect strength,
+  tracking, hints, radius, opacity, shadow depth/softness, font library and
+  long-press controls.
+- **Typing & prediction** — languages, suggestions, autocorrect strength,
   recorrection, terminal-safe mode and speech.
 - **Gesture and key actions** — swipe gestures and hardware volume keys.
-- **Sounds & haptics** — audio, vibration, sound packs, mute-when-device-muted
-  and key preview popup.
-- **Tools & gamepad** — clipboard history, text snippets, macros, per-app themes
-  and gamepad appearance.
+- **Sounds & haptics** — audio, vibration, sound packs, mute-when-muted and preview.
+- **Tools & gamepad** — clipboard history, snippets, macros, per-app themes and
+  gamepad appearance.
 - **Advanced** — render mode, input behaviour, touch diagnostics and version.
-
-Each entry has a one-line description; the search box at the top finds any of them
-by name or by keyword (`oled`, `dvorak`, `orchid`, `tidal`, `accent`, …).
-
-## Known limitations and work needed
-
-- **No gesture typing.** The original swipe-typing code was never ported; adding it
-  would need a new decoder and dictionary pipeline.
-- **Suggestions and dictionaries are basic.** The bundled dictionaries are old and
-  some language packs are incomplete; better word lists and next-word prediction are
-  wanted.
-- **Some translations are incomplete** for the many new settings added in 3.0.
-- **The gamepad panel is visual-only for hardware-less devices** — it sends key
-  events through the input connection, which most emulators accept, but a few games
-  read the physical controller API and will not see it.
-- **Tablets and foldables** have only basic layout tuning; per-window-size layouts
-  would help.
-- **Accessibility**: the custom-drawn keys expose limited spoken feedback.
-- **Testing** is manual on a Motorola moto g 2025 running Android 16; wider device
-  coverage is needed.
-
-If you hit a bug, please [open an issue](../../issues) with your device, Android
-version and steps to reproduce. Contributions are very welcome — especially
-translations, dictionary packs, gesture typing, and device-specific fixes. See
-[CONTRIBUTING](docs/CONTRIBUTING.md).
 
 ## Security and privacy
 
-- The keyboard requests **no internet permission**. It cannot send anything anywhere.
-- No analytics, ads, telemetry or third-party trackers.
-- Clipboard history, snippets and macros are stored locally in the app's private
-  data directory and never leave the device.
-- The only network-capable component is the user's own browser if they open a link
-  from this README.
+- The app requests **INTERNET solely for user-initiated font downloads**. Typing,
+  themes, backgrounds, previews, clipboard history, snippets and macros work fully
+  offline. There are no ads, analytics, telemetry, trackers or remote logging.
+- Downloaded fonts are fetched over HTTPS, capped at 6 MB, validated by Android's
+  typeface parser, promoted atomically from a temporary file, and stored in the
+  app's private files directory. Users can remove them at any time.
+- Clipboard history, snippets, macros, per-app theme rules, diagnostics and
+  settings stay in the app's private data directory. They are not uploaded.
+- The IME service is protected by `BIND_INPUT_METHOD`; internal editor activities
+  are not exported. The launcher entry and settings entry are exported as required
+  by Android. No content provider, cleartext endpoint or embedded WebView is used.
+- Release builds are minified with R8 and signed; build caches, keys, signing
+  credentials and local SDK paths are excluded from the repository.
+- To report a security issue, use a private security advisory on the repository
+  rather than a public issue. Do not include device logs containing personal data.
+
+## Known limitations and work needed
+
+These are real gaps, not planned features:
+
+- **No gesture typing / swipe decoding.**
+- **Basic dictionaries and next-word prediction.** Some language packs are
+  incomplete and the bundled word lists are old.
+- **Incomplete translations** for the newer 3.0 settings.
+- **Gamepad limitations:** the panel sends key events through the input connection;
+  games that read the physical controller API will not detect it.
+- **Tablets and foldables** only have basic layout tuning; per-window-size layouts
+  would help.
+- **Accessibility:** custom-drawn keys expose limited spoken feedback.
+- **Device coverage:** manual verification has focused on Android 16 / a Motorola
+  moto g 2025; broader OEM coverage is needed.
+- **Network-dependent font library:** previews work offline, but downloading a new
+  font requires internet access.
+
+**Help wanted.** If you find a bug, please open an issue with the device,
+Android version, reproduction steps and expected/actual behaviour. Pull requests
+are welcome for translations, dictionaries, gesture typing, accessibility,
+foldable layouts and device-specific fixes. Please read
+[CONTRIBUTING](docs/CONTRIBUTING.md) first; small, tested changes are easiest to
+review. If you can reproduce a known limitation on your device, a detailed report
+is genuinely useful even if you cannot fix it.
 
 ## Credits and licences
 
-This project is a derivative work and would not exist without the original authors:
+This project is a derivative work. Full credit and licence texts are in
+[NOTICE](NOTICE), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and
+[LICENSE](LICENSE).
 
-- **Hacker's Keyboard** (the original project this fork is based on) — Copyright Klaus Weidner and contributors,
+- **Hacker's Keyboard** — the original project by Klaus Weidner and contributors,
   <https://github.com/klausw/hackerskeyboard>, Apache License 2.0.
-- **AOSP Gingerbread keyboard** — Copyright The Android Open Source Project,
-  Apache License 2.0.
-- **LatinIME dictionary and native code** — derived from AOSP, Apache License 2.0.
-- **AndroidX, Material Components** — Apache License 2.0.
-- The Konami code is a cultural reference; the Hackerman title card here is an
-  original, non-infringing tribute drawn in code (no film footage or audio is used).
+- **AOSP Gingerbread keyboard and LatinIME** — Copyright The Android Open Source
+  Project, Apache License 2.0.
+- **AndroidX, Material Components for Android** — Copyright The Android Open Source
+  Project and contributors, Apache License 2.0.
+- **Google Fonts typefaces** — 13 font families available in the font library,
+  licensed under the SIL Open Font License 1.1; preview specimens identify each
+  family. Font files are downloaded only when the user requests them.
+- **Mechvibes key-click samples** — Copyright Hải Nguyễn and Mechvibes contributors,
+  MIT License, <https://github.com/hainguyents13/mechvibes>.
+- The Konami code is a cultural reference; the Hackerman title card is an original,
+  non-infringing tribute drawn in code. No film footage or audio is used.
+- Background artwork, icons and the custom Material UI in this fork are original
+  project assets unless a third-party notice says otherwise.
 
-This fork's changes are released under the **Apache License 2.0** as well; see
-[LICENSE](LICENSE) and [NOTICE](NOTICE). You may reuse, modify and redistribute the
-code, provided you keep the copyright notices and licence texts.
+This fork is released under the **Apache License 2.0**. You may reuse, modify and
+redistribute the code provided you retain the copyright notices and licence texts.
+Third-party components remain under their own licences.
 
 ## Contributing
 
-Bug reports, feature requests and pull requests are welcome. Please read
-[CONTRIBUTING](docs/CONTRIBUTING.md) first, keep changes focused, and test on a real
-device where you can.
-
-See [CHANGELOG.md](CHANGELOG.md) for the complete 3.0 release notes.
+Bug reports, feature requests and pull requests are welcome. Read
+[CONTRIBUTING](docs/CONTRIBUTING.md), keep changes focused, and report what you
+tested. See [CHANGELOG.md](CHANGELOG.md) for release notes.

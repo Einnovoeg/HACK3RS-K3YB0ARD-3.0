@@ -42,6 +42,7 @@ public class SearchSettingsActivity extends AppCompatActivity {
             {"Key label scaling", "label labels size scale text big small keys", "layout"},
             {"Suggestion label scaling", "suggestion suggestions size scale candidates", "layout"},
             {"One-handed mode", "one hand handed left right thumb narrow", "layout"},
+            {"Number row in one-handed mode", "number row digits 1 0 top row one hand height", "layout"},
             {"Suggestion bar in landscape", "suggestions landscape bar candidates hide show", "layout"},
             {"Settings key behaviour", "settings gear key auto never always menu show hide", "layout"},
             {"Voice input button", "voice microphone dictation button symbols", "layout"},

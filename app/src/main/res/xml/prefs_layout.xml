@@ -46,6 +46,14 @@
             android:title="@string/title_one_handed" />
 
         <CheckBoxPreference android:layout="@layout/preference_hk"
+            android:defaultValue="false"
+            android:icon="@drawable/ic_hk_size"
+            android:key="pref_one_handed_number_row"
+            android:persistent="true"
+            android:summary="@string/summary_one_handed_number_row"
+            android:title="@string/title_one_handed_number_row" />
+
+        <CheckBoxPreference android:layout="@layout/preference_hk"
             android:defaultValue="@bool/default_suggestions_in_landscape"
             android:icon="@drawable/ic_hk_preview"
             android:key="suggestions_in_landscape"

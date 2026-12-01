@@ -17,7 +17,6 @@ and the Android NDK version declared in `app/build.gradle`.
 
 ```bash
 echo "sdk.dir=$ANDROID_HOME" > local.properties
-./gradlew :app:testDebugUnitTest
 ./gradlew :app:assembleDebug
 ```
 
@@ -27,12 +26,13 @@ keyboard → Manage keyboards**.
 
 ## Testing
 
-- Add JVM unit tests for parsing, catalogue and preference logic where possible.
-- Test UI changes on a real device or emulator; the keyboard is custom-drawn and
-  does not render correctly in a plain JVM test.
-- Check your change in both light and dark system themes, portrait and landscape,
-  and with at least one background image and animation enabled.
-- Report in the pull request what you tested and on which Android version/device.
+The public source tree intentionally contains no test sources or test-only jars.
+Test your change on a real device or emulator: the keyboard is custom-drawn and
+its layout, insets, themes, backgrounds and animations need visual verification.
+Check both light and dark system themes, portrait and landscape, one-handed mode,
+and at least one background image and animation. Report in the pull request what
+you tested and on which Android version/device. Do not commit test files, test
+APKs, screenshots, recordings or logs.
 
 ## Reporting bugs
 

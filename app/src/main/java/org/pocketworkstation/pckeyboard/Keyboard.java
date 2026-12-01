@@ -36,6 +36,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.StringTokenizer;
+import java.util.TreeMap;
 
 
 /**
@@ -159,6 +160,8 @@ public class Keyboard {
     private String mLayerId;
     
     private boolean mUseExtension;
+    /** One-handed mode removes the numeric top row unless the user opts back in. */
+    private boolean mHideNumberRow;
 
     public int mLayoutRows;
     public int mLayoutColumns;
@@ -324,6 +327,8 @@ public class Keyboard {
         public int edgeFlags;
         /** Whether this is a modifier key, such as Shift or Alt */
         public boolean modifier;
+        /** Whether this key came from an extension row. */
+        boolean rowExtension;
         /** The keyboard that this key belongs to */
         private Keyboard keyboard;
         /**
@@ -846,6 +851,15 @@ public class Keyboard {
      * @param kbHeightPercent height of the keyboard as percentage of screen height
      */
     public Keyboard(Context context, int defaultHeight, int xmlLayoutResId, int modeId, float kbHeightPercent) {
+        this(context, defaultHeight, xmlLayoutResId, modeId, kbHeightPercent, false);
+    }
+
+    /**
+     * @param hideNumberRow remove the numeric top row when the keyboard is
+     *        built for one-handed use
+     */
+    public Keyboard(Context context, int defaultHeight, int xmlLayoutResId, int modeId,
+            float kbHeightPercent, boolean hideNumberRow) {
         DisplayMetrics dm = context.getResources().getDisplayMetrics();
         mDisplayWidth = dm.widthPixels;
         mDisplayHeight = dm.heightPixels;
@@ -861,7 +875,9 @@ public class Keyboard {
         mModifierKeys = new ArrayList<Key>();
         mKeyboardMode = modeId;
         mUseExtension = LatinIME.sKeyboardSettings.useExtension;
+        mHideNumberRow = hideNumberRow;
         loadKeyboard(context, context.getResources().getXml(xmlLayoutResId));
+        removeNumberRowIfNeeded();
         setEdgeFlags();
         fixAltChars(LatinIME.sKeyboardSettings.inputLocale);
         for (Key key : mKeys) {
@@ -1222,6 +1238,7 @@ public class Keyboard {
                         inKey = true;
                         key = createKeyFromXml(res, currentRow, Math.round(x), y, parser);
                         key.realX = x;
+                        key.rowExtension = currentRow.extension;
                         if (key.codes == null) {
                           // skip this key, adding its width to the previous one
                           if (prevKey != null) {
@@ -1274,6 +1291,88 @@ public class Keyboard {
     }
 
     /**
+     * Removes the 1-0 row in one-handed mode. The space is handed back to the
+     * remaining rows, so typing stays the same height while every key gets
+     * taller instead of just leaving a gap at the top.
+     */
+    private void removeNumberRowIfNeeded() {
+        if (!mHideNumberRow || mKeys.size() < 8) return;
+
+        // Group by row baseline. The numeric row is one of the first two
+        // visible rows (after the optional function-key extension row).
+        TreeMap<Integer, List<Key>> rows = new TreeMap<Integer, List<Key>>();
+        for (Key key : mKeys) {
+            List<Key> row = rows.get(key.y);
+            if (row == null) {
+                row = new ArrayList<Key>();
+                rows.put(key.y, row);
+            }
+            row.add(key);
+        }
+
+        List<Key> numberRow = null;
+        int rowIndex = 0;
+        for (List<Key> row : rows.values()) {
+            if (rowIndex++ >= 2) break;
+            if (isNumberRow(row)) {
+                numberRow = row;
+                break;
+            }
+        }
+        if (numberRow == null) return;
+
+        int rowY = numberRow.get(0).y;
+        int rowHeight = 0;
+        for (Key key : numberRow) rowHeight = Math.max(rowHeight, key.height);
+        Integer nextY = rows.higherKey(rowY);
+        int gap = nextY == null ? 0 : Math.max(0, nextY - rowY - rowHeight);
+        int oldTotal = mTotalHeight;
+        int removedSpace = rowHeight + gap;
+        int newTotal = oldTotal - removedSpace;
+        if (newTotal <= 0) return;
+
+        boolean extensionRow = numberRow.get(0).rowExtension;
+        mKeys.removeAll(numberRow);
+        mModifierKeys.removeAll(numberRow);
+        mRowCount = Math.max(1, mRowCount - 1);
+        if (extensionRow) {
+            mExtensionRowCount = Math.max(0, mExtensionRowCount - 1);
+        } else {
+            mLayoutRows = Math.max(1, mLayoutRows - 1);
+        }
+
+        int minY = Integer.MAX_VALUE;
+        for (Key key : mKeys) minY = Math.min(minY, key.y);
+        if (minY == Integer.MAX_VALUE) return;
+        // If the removed row was below another row, close the space it left
+        // before expanding the remaining rows. Removing the first row needs no
+        // such shift because subtracting minY already moves everything up.
+        boolean closeGap = minY < rowY;
+        float scale = oldTotal / (float) newTotal;
+        for (Key key : mKeys) {
+            int y = key.y - minY;
+            if (closeGap && key.y > rowY) y -= removedSpace;
+            key.y = Math.round(y * scale);
+            key.height = Math.round(key.height * scale);
+        }
+        mTotalHeight = oldTotal;
+    }
+
+    /** A row is the number row when at least eight keys expose a digit label. */
+    private static boolean isNumberRow(List<Key> row) {
+        int digits = 0;
+        for (Key key : row) {
+            if (isDigitLabel(key.label) || isDigitLabel(key.shiftLabel)) digits++;
+        }
+        return digits >= 8;
+    }
+
+    private static boolean isDigitLabel(CharSequence label) {
+        return label != null && label.length() == 1
+                && Character.isDigit(label.charAt(0));
+    }
+
+    /**
      * Scales the key grid horizontally, used by one-handed mode. The view keeps
      * its full width so the theme background still fills the window; only the
      * keys are narrowed and aligned to one side by the view's padding.
@@ -1294,15 +1393,39 @@ public class Keyboard {
     }
 
     public void setKeyboardWidth(int newWidth) {
-        Log.i(TAG, "setKeyboardWidth newWidth=" + newWidth + ", mTotalWidth=" + mTotalWidth);
         if (newWidth <= 0) return;  // view not initialized?
         if (mTotalWidth <= newWidth) return;  // it already fits
-        float scale = (float) newWidth / mDisplayWidth;
-        Log.i("PCKeyboard", "Rescaling keyboard: " + mTotalWidth + " => " + newWidth);
+        float scale = (float) newWidth / mTotalWidth;
+        Log.i(TAG, "Rescaling keyboard: " + mTotalWidth + " => " + newWidth);
         for (Key key : mKeys) {
-            key.x = Math.round(key.realX * scale);
+            key.x = Math.round(key.x * scale);
+            key.width = Math.round(key.width * scale);
+            key.gap = Math.round(key.gap * scale);
         }
         mTotalWidth = newWidth;
+        mGridNeighbors = null;
+        mProximityThreshold = (int) (mDefaultWidth * mHorizontalScale * SEARCH_DISTANCE);
+        mProximityThreshold *= mProximityThreshold;
+    }
+
+    /**
+     * Fits the key grid to the exact width of the IME window from the XML base
+     * geometry. This is also the reset used before applying one-handed scaling,
+     * so changing orientation or a theme never compounds previous scales.
+     */
+    public void resetToWidth(int newWidth) {
+        if (newWidth <= 0 || mDisplayWidth <= 0) return;
+        final float scale = (float) newWidth / mDisplayWidth;
+        for (Key key : mKeys) {
+            key.x = Math.round(key.realX * scale);
+            key.width = Math.round(key.realWidth * scale);
+            key.gap = Math.round(key.realGap * scale);
+        }
+        mTotalWidth = newWidth;
+        mHorizontalScale = 1f;
+        mGridNeighbors = null;
+        final int threshold = (int) (mDefaultWidth * scale * SEARCH_DISTANCE);
+        mProximityThreshold = threshold * threshold;
     }
 
     private void skipToEndOfRow(XmlResourceParser parser)

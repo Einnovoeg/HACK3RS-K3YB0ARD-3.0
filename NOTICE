@@ -1,5 +1,5 @@
-HACK3RS K3YB0ARD 3.0
-Copyright 2026 HACK3RS K3YB0ARD 3.0 contributors
+HACK3RS K3YB0ARD 3.0.17
+Copyright 2026 HACK3RS K3YB0ARD contributors
 
 This product is a derivative work of Hacker's Keyboard:
     Copyright Klaus Weidner and contributors
@@ -11,15 +11,31 @@ Gingerbread keyboard and LatinIME:
     Copyright (C) 2008-2010 The Android Open Source Project
     Licensed under the Apache License, Version 2.0.
 
-Third-party components:
-    AndroidX, Material Components for Android
-        Copyright The Android Open Source Project
-        Apache License, Version 2.0
-    Mechvibes key-click samples (app/src/main/assets/keysounds)
-        Copyright Mechvibes contributors, MIT License
-        https://github.com/hainguyents13/mechvibes
-    See app/src/main/assets/keysounds/NOTICE.txt for the sample provenance.
+Third-party components
+======================
 
-The full Apache License 2.0 text is in the LICENSE file. You may reuse,
-modify and redistribute this software provided that you retain the copyright
-notices and licence texts above.
+AndroidX and Material Components for Android
+    Copyright The Android Open Source Project and contributors
+    Apache License, Version 2.0
+    https://developer.android.com/jetpack/androidx
+    https://github.com/material-components/material-components-android
+
+Mechvibes key-click samples (app/src/main/assets/keysounds)
+    Copyright (c) 2026 Hải Nguyễn and Mechvibes contributors
+    MIT License
+    https://github.com/hainguyents13/mechvibes
+    The complete MIT text is in third_party/MIT-Mechvibes.txt.
+
+Google Fonts typefaces offered by the font library
+    Space Mono, Bebas Neue, Anton, Press Start 2P, VT323, Righteous, Russo One,
+    Pacifico, Lobster, Audiowide, Archivo Black, Playfair Display and Oswald.
+    Copyright their respective Google Fonts authors.
+    SIL Open Font License, Version 1.1
+    https://fonts.google.com/
+    https://openfontlicense.org/
+    The complete OFL text is in third_party/OFL-1.1.txt. Font binaries are not
+    bundled; they are downloaded only after an explicit user action.
+
+The full Apache License 2.0 text is in LICENSE. The repository's own changes are
+released under the same licence. Third-party components remain under their own
+licences; see THIRD_PARTY_NOTICES.md for the dependency inventory.

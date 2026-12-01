@@ -19,9 +19,9 @@
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <!-- Title for Latin keyboard  -->
-    <string name="english_ime_name">HACK3RS K3YB0ARD 3.0</string>
+    <string name="english_ime_name">HACK3RS K3YB0ARD 3.0.17</string>
     <!-- Title for Latin keyboard settings activity / dialog -->
-    <string name="english_ime_settings">HACK3RS K3YB0ARD 3.0 settings</string>
+    <string name="english_ime_settings">Keyboard settings</string>
     <!-- Title for Latin keyboard input options dialog -->
     <string name="english_ime_input_options">Input options</string>
 
@@ -1092,6 +1092,8 @@
     <string name="snippet_need_trigger">Enter a trigger first</string>
 
     <string name="title_one_handed">One-handed mode</string>
+    <string name="title_one_handed_number_row">Number row in one-handed mode</string>
+    <string name="summary_one_handed_number_row">Off gives taller letter keys; turn on to keep the 1–0 row</string>
     <string name="default_one_handed">off</string>
     <string-array name="one_handed_entries">
         <item>Off</item><item>Left hand</item><item>Right hand</item>
@@ -1322,6 +1324,8 @@
 
     <string name="title_background_image">Background image</string>
     <string name="summary_background_image">High-resolution art under the keys, with the effect composited on top</string>
+    <string name="summary_background_image_selected">%1$s · high-resolution art under the keys</string>
+    <string name="summary_background_image_none">Theme background; no artwork selected</string>
     <string name="background_images_title">Background image</string>
     <string-array name="background_image_entries">
         <item>None</item>

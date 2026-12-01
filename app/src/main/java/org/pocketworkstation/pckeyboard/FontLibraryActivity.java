@@ -26,6 +26,14 @@ import java.util.concurrent.Executors;
  * Catalog of extra typefaces. Each font's preview is bundled and shown before the
  * optional download, so browsing the library costs no network traffic.
  */
+/**
+ * Material screen for previewing, downloading and removing optional key fonts.
+ *
+ * <p>Previews are local resources, so the catalogue can be browsed offline. A
+ * download is explicit, runs on a background executor, is size-limited and is
+ * validated by {@link DownloadedFonts} before it can become selectable. The
+ * activity does not display or upload any personal data.
+ */
 public class FontLibraryActivity extends AppCompatActivity {
 
     private static final String PREF_KEY_FONT = "pref_key_font";
@@ -46,9 +54,6 @@ public class FontLibraryActivity extends AppCompatActivity {
         MaterialToolbar toolbar = findViewById(R.id.font_toolbar);
         setSupportActionBar(toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
-        if (getSupportActionBar() != null) {
-            getSupportActionBar().setDisplayShowTitleEnabled(false);
-        }
 
         mList = findViewById(R.id.font_list);
     }

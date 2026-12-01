@@ -11,8 +11,8 @@ android {
         applicationId 'org.pocketworkstation.pckeyboard'
         minSdk 27
         targetSdk 37
-        versionCode 3000000
-        versionName '3.0'
+        versionCode 3000017
+        versionName '3.0.17'
 
         externalNativeBuild {
             cmake {
@@ -48,6 +48,9 @@ android {
         abortOnError false
         checkReleaseBuilds false
     }
+
+    // The public source tree intentionally contains no test source or test-only
+    // jars. See DEPENDENCIES.md for the runtime and build requirements.
 }
 
 dependencies {
@@ -57,7 +60,6 @@ dependencies {
     implementation 'androidx.core:core:1.15.0'
     implementation 'androidx.preference:preference:1.2.1'
     implementation 'com.google.android.material:material:1.14.0'
-    testImplementation 'junit:junit:4.13.2'
 }
 
 // The incremental resource merger can keep a values.xml that is missing the

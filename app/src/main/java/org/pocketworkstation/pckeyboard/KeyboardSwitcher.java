@@ -28,6 +28,16 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Locale;
 
+/**
+ * Owns the live keyboard view and chooses the layout that matches the current
+ * editor type, language and theme.
+ *
+ * <p>The switcher caches parsed {@link LatinKeyboard} instances by a
+ * {@link KeyboardId} and re-inflates the selected theme when appearance settings
+ * change. It is a singleton within the IME process; the service supplies the
+ * application context, while all user data stays in preferences or app-private
+ * files. No editor text is passed to this class.
+ */
 public class KeyboardSwitcher implements
         SharedPreferences.OnSharedPreferenceChangeListener {
     private static String TAG = "PCKeyboardKbSw";
@@ -265,6 +275,7 @@ public class KeyboardSwitcher implements
         public final boolean mHasVoice;
         public final float mKeyboardHeightPercent;
         public final boolean mUsingExtension;
+        public final boolean mHideNumberRow;
 
         private final int mHashCode;
 
@@ -276,9 +287,10 @@ public class KeyboardSwitcher implements
             this.mHasVoice = hasVoice;
             this.mKeyboardHeightPercent = LatinIME.sKeyboardSettings.keyboardHeightPercent;
             this.mUsingExtension = LatinIME.sKeyboardSettings.useExtension;
+            this.mHideNumberRow = shouldHideNumberRow(xml);
 
             this.mHashCode = Arrays.hashCode(new Object[] { xml, mode,
-                    enableShiftLock, hasVoice });
+                    enableShiftLock, hasVoice, mHideNumberRow });
         }
 
         @Override
@@ -291,6 +303,7 @@ public class KeyboardSwitcher implements
                     && other.mXml == this.mXml
                     && other.mKeyboardMode == this.mKeyboardMode
                     && other.mUsingExtension == this.mUsingExtension
+                    && other.mHideNumberRow == this.mHideNumberRow
                     && other.mEnableShiftLock == this.mEnableShiftLock
                     && other.mHasVoice == this.mHasVoice;
         }
@@ -369,7 +382,7 @@ public class KeyboardSwitcher implements
             conf.locale = LatinIME.sKeyboardSettings.inputLocale;
             orig.updateConfiguration(conf, null);
             keyboard = new LatinKeyboard(mInputMethodService, id.mXml,
-                    id.mKeyboardMode, id.mKeyboardHeightPercent);
+                    id.mKeyboardMode, id.mKeyboardHeightPercent, id.mHideNumberRow);
             keyboard.setVoiceMode(hasVoiceButton(id.mXml == R.xml.kbd_symbols), mHasVoice);
             keyboard.setLanguageSwitcher(mLanguageSwitcher, mIsAutoCompletionActive);
 //            if (isFullMode()) {
@@ -408,6 +421,16 @@ public class KeyboardSwitcher implements
         default:
             return KBD_FULL;
         }
+    }
+
+    /** Only letter boards have the optional 1-0 row; symbol/phone boards keep theirs. */
+    static boolean shouldHideNumberRow(int xml) {
+        GlobalKeyboardSettings settings = LatinIME.sKeyboardSettings;
+        if (settings == null || !settings.isOneHanded() || settings.oneHandedNumberRow) {
+            return false;
+        }
+        return xml == KBD_QWERTY || xml == KBD_FULL || xml == KBD_FULL_AZERTY
+                || xml == KBD_FULL_DVORAK || xml == KBD_COMPACT;
     }
 
     private KeyboardId getKeyboardId(int mode, int imeOptions, boolean isSymbols) {
@@ -684,7 +707,9 @@ public class KeyboardSwitcher implements
     public void refreshKeyboards() {
         makeKeyboards(true);
         if (mInputView != null && mMode != MODE_NONE) {
-            setKeyboardMode(mMode, mImeOptions, mHasVoice);
+            // Keep the current symbol layer while rebuilding so a pref change
+            // does not unexpectedly throw the user back to the letters board.
+            setKeyboardMode(mMode, mImeOptions, mHasVoice, mIsSymbols);
         }
     }
 
@@ -737,6 +762,15 @@ public class KeyboardSwitcher implements
             }
             mInputView.setPadding(0, 0, 0, navInset);
             mLayoutId = newLayout;
+            // A freshly inflated theme view has no keyboard attached. Attach
+            // the current layer now so changing theme never leaves a blank
+            // panel while the IME is already visible. Symbol/phone state and
+            // one-handed padding are preserved by the same path used for a
+            // normal keyboard switch.
+            if (mMode != MODE_NONE) {
+                setKeyboardMode(mMode, mImeOptions, mHasVoice, mIsSymbols);
+                mInputMethodService.applyTuning();
+            }
         }
         mInputMethodService.mHandler.post(new Runnable() {
             public void run() {

@@ -2,7 +2,7 @@
 
 Open the keyboard's settings from the gear key next to the space bar, from the
 keyboard notification, or from **Settings → System → Languages & input →
-On-screen keyboard → HACK3RS K3YB0ARD 3.0**.
+On-screen keyboard → HACK3RS K3YB0ARD 3.0.17**.
 
 The main screen is a searchable hub. **Search settings** finds any option by name or
 keyword (`oled`, `dvorak`, `orchid`, `tidal`, `font`, `mute`, `haptic`, `gamepad`) and
@@ -92,7 +92,14 @@ image, animation, dimming and key styling as they change.
 - **Keyboard mode, portrait / landscape** — Full (five rows), Compact, Phone or the
   symbols layout per orientation.
 - **Keyboard layout** — QWERTY, AZERTY or Dvorak for the five-row layout.
-- **One-handed mode** — Off, left or right; narrows and scales the key grid.
+- **One-handed mode** — Off, left or right. The key grid keeps 88% of the screen
+  width and sits against the chosen edge, with the freed side left clear for the
+  thumb. Letter boards remove the 1–0 row by default and redistribute that height
+  across the remaining rows, so keys get taller instead of leaving a blank band.
+  Symbol and phone boards keep every key.
+- **Number row in one-handed mode** — restores the 1–0 row on letter boards when
+  one-handed mode is active; off by default. The row stays put for symbol and
+  phone boards regardless of this switch.
 - **Suggestions in landscape** — keeps the suggestion bar visible in landscape.
 - **Keyboard height, portrait / landscape** — percentage of the screen. The keyboard
   can also be resized by dragging its top edge or pinching.

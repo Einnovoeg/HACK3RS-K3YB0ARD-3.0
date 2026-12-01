@@ -1,7 +1,84 @@
 # Changelog
 
-All notable changes to HACK3RS K3YB0ARD are documented here. The project remains on
-version **3.0** until a new version is explicitly started.
+## [3.0.17] - 2026-12-01
+
+- Re-check the live ringer and media-volume state on every key press so the
+  “Mute when device is muted” setting reacts immediately when the phone is
+  unmuted while the keyboard is already open.
+
+## [3.0.16] - 2026-12-01
+
+- Restored the visible Font library title above the typeface catalogue.
+
+## [3.0.15] - 2026-12-01
+
+- Moved top-row hints further down to clear the rounded cap edge completely.
+
+## [3.0.14] - 2026-12-01
+
+- Nudged top-row alternate-key hints down so the full glyph is visible below the
+  rounded top edge, with the larger top inset retained for artwork margins.
+
+## [3.0.13] - 2026-12-01
+
+- Increased the top keyboard inset so the number row's alternate-key hints are
+  fully visible below the rounded top edge.
+
+## [3.0.12] - 2026-12-01
+
+- Final verification build with the layout, artwork-picker and grey-label fixes.
+
+## [3.0.9] - 2026-12-01
+
+- Increased the top inset so the rounded top edge of the first key row is fully
+  visible instead of being flattened by the view boundary.
+
+## [3.0.8] - 2026-12-01
+
+- Added top and navigation-bar bottom insets around the key grid so the outer
+  rounded key caps are no longer cut off and the bottom row clears the gesture
+  bar.
+- Corrected the theme-aware grey choice so light themes get dark grey labels and
+  dark themes get light grey labels.
+
+## [3.0.7] - 2026-12-01
+
+- Inset the background picker thumbnails so the selected tile's blue frame is
+  visible instead of being painted over by the artwork.
+- Made the "Grey" key-letter option adapt its grey to the current light or dark
+  theme for readable labels on both.
+
+## [3.0.6] - 2026-12-01
+
+- Added a consistent 4 dp side inset around the live key grid so the outer key
+  caps are no longer cut off at the display edges; one-handed mode now uses the
+  same inset and fits inside it.
+
+## [3.0.5] - 2026-12-01
+
+- Fit the live keyboard to the IME window's usable width instead of forcing the
+  full display width, fixing clipped keys at both screen edges.
+- Re-fit key geometry whenever the view resizes, and reapply one-handed sizing
+  against the actual view width so it no longer compounds scales.
+- Shortened the settings app-bar title to "Keyboard settings" so it is not
+  truncated.
+- Added a titled app bar with a back button to the background-image picker.
+- The background-image settings row now shows the selected artwork.
+
+All notable changes to HACK3RS K3YB0ARD are documented here.
+
+## [3.0.4] — 2026-12-01
+
+Installable follow-up to 3.0, with the one-handed and live-appearance fixes.
+
+- One-handed letter boards use 88% of the screen width against the chosen edge,
+  remove the 1–0 row unless explicitly enabled, and redistribute the freed height
+  into taller remaining keys. Symbol and phone boards keep all their keys.
+- Theme changes reattach the current keyboard layer and reapply the selected
+  background, animation and key styling immediately instead of leaving a blank
+  panel.
+- Version raised to 3.0.4 (`versionCode 3000004`) so the signed APK upgrades an
+  existing 3.0.3 install in place without clearing app data.
 
 ## [3.0] — 2026-11-17
 
@@ -75,6 +152,9 @@ silent-mode handling for key sounds.
   dedicated editor.
 - Adjustable portrait/landscape height, one-handed left/right mode,
   pinch-to-resize, swipe gestures and hardware volume-key actions.
+- One-handed letter boards use 88% of the screen width against the chosen edge,
+  remove the 1–0 row unless it is explicitly enabled, and redistribute the freed
+  height into taller remaining keys. Symbol and phone boards keep all their keys.
 - Terminal-safe autocorrect, input languages, suggested punctuation,
   recorrection, popup/key preview and TTS controls.
 
@@ -91,6 +171,10 @@ silent-mode handling for key sounds.
   session.
 - One-handed mode kept the keyboard at full width and clipped the rightmost keys;
   it now narrows and scales the grid so left and right modes both fit.
+- One-handed keys were unnecessarily small. The grid now uses 88% of the width
+  instead of 76%, and the number row is removed by default with its height
+  redistributed to the remaining rows. An explicit **Number row in one-handed
+  mode** switch restores the row when wanted.
 - Duplicate sound/vibration controls appeared in two screens; they now live only
   under Sounds & haptics.
 - Removed an orphan debug preference screen and duplicate settings-search entries.
@@ -134,4 +218,4 @@ silent-mode handling for key sounds.
   installed previously, uninstall it first or install the release APK with the
   debug package removed.
 
-[3.0]: https://github.com/Einnovoeg/hackerskeyboard/releases/tag/v3.0
+[3.0]: ../../releases/tag/v3.0

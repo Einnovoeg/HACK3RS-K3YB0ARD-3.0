@@ -25,8 +25,8 @@ import android.util.Log;
  * MUST treat the fields as read-only values, and MUST NOT attempt to save
  * these values or results derived from them across re-initializations.
 
- * 
- * @author klaus.weidner@gmail.com
+ * <p>This class deliberately centralises the persisted global state used by the
+ * custom-drawn keyboard. It is not a place to store secrets or per-user data.
  */
 public final class GlobalKeyboardSettings {
     protected static final String TAG = "HK/Globals";
@@ -45,6 +45,10 @@ public final class GlobalKeyboardSettings {
     public int keyboardModePortrait = 0;
     public int keyboardModeLandscape = 2;
     public boolean compactModeEnabled = true;  // always on
+    /** One-handed side: "off", "left" or "right". */
+    public String oneHandedMode = "off";
+    /** Whether one-handed mode keeps the 1-0 row. */
+    public boolean oneHandedNumberRow = false;
     public int ctrlAOverride = 0;
     public int chordingCtrlKey = 0;
     public int chordingAltKey = 0;
@@ -166,6 +170,18 @@ public final class GlobalKeyboardSettings {
             // A different layout means different key files, so drop the cached keyboards
             // and rebuild the view that shows them.
             public int getFlags() { return FLAG_PREF_RESET_KEYBOARDS | FLAG_PREF_RECREATE_INPUT_VIEW; }
+        });
+
+        addStringPref("pref_one_handed", new StringPref() {
+            public void set(String val) { oneHandedMode = val == null ? "off" : val; }
+            public String getDefault() { return res.getString(R.string.default_one_handed); }
+            public int getFlags() { return FLAG_PREF_NONE; }
+        });
+
+        addBooleanPref("pref_one_handed_number_row", new BooleanPref() {
+            public void set(boolean val) { oneHandedNumberRow = val; }
+            public boolean getDefault() { return false; }
+            public int getFlags() { return FLAG_PREF_NONE; }
         });
 
         addStringPref("pref_slide_keys_int", new StringPref() {
@@ -419,6 +435,10 @@ public final class GlobalKeyboardSettings {
     
     public int unhandledFlags() {
         return mCurrentFlags;
+    }
+
+    public boolean isOneHanded() {
+        return "left".equals(oneHandedMode) || "right".equals(oneHandedMode);
     }
 
     private void addBooleanPref(String key, BooleanPref setter) {

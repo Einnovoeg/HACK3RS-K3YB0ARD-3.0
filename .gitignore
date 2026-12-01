@@ -1,4 +1,5 @@
 # Gradle / Android build output
+.tmp/
 .gradle/
 .gradle-home/
 build/
@@ -7,33 +8,38 @@ app/build/
 .cxx/
 .externalNativeBuild/
 captures/
+*.apk
+*.aab
+*.idsig
 
-# Local machine configuration (SDK path, signing)
+# Local machine configuration and signing material
 local.properties
+keystore.properties
 *.jks
 *.keystore
-keystore.properties
-
-# IDE
-*.iml
-.idea/
-out/
-
-# Session and agent notes (kept locally, never published)
-sessions*.md
-AGENTS.md
-
-# Development-only helpers and captures
-tools/
-screenshots/
-original-screenshots/
-*.log
-
-# Release artifacts and private signing material
-dist/
 signing/
 .signing-credentials
 
-# OS clutter
+# IDE / OS clutter
+*.iml
+.idea/
+out/
 .DS_Store
 Thumbs.db
+
+# Agent notes and conversation logs are intentionally local-only
+sessions*.md
+AGENTS.md
+
+# Tests and development-only helper jars are not part of the published tree
+app/src/test/
+app/src/androidTest/
+app/test-libs/
+
+# Local screenshots, generated docs and release staging
+screenshots/
+docs/screenshots/
+original-screenshots/
+dist/
+tools/
+*.log

@@ -17,6 +17,7 @@
 package org.pocketworkstation.pckeyboard;
 
 import androidx.fragment.app.Fragment;
+import androidx.preference.Preference;
 
 /** Theme, background art, background animation and lighting. */
 public class PrefScreenView extends BasePreferenceActivity {
@@ -30,6 +31,21 @@ public class PrefScreenView extends BasePreferenceActivity {
         @Override
         protected int getPreferencesResource() {
             return R.xml.prefs_view;
+        }
+
+        @Override
+        public void onResume() {
+            super.onResume();
+            Preference preference = findPreference(BackgroundImages.PREF);
+            if (preference == null || !isAdded()) return;
+            int selected = BackgroundImages.selected(requireContext());
+            String[] names = getResources().getStringArray(R.array.background_image_entries);
+            if (selected > 0 && selected < names.length) {
+                preference.setSummary(getString(
+                        R.string.summary_background_image_selected, names[selected]));
+            } else {
+                preference.setSummary(R.string.summary_background_image_none);
+            }
         }
     }
 }

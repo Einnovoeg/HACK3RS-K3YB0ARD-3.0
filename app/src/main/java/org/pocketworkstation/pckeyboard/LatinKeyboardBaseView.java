@@ -58,8 +58,13 @@ import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup.LayoutParams;
+import android.view.WindowInsets;
 import android.widget.PopupWindow;
 import android.widget.TextView;
+
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -344,6 +349,40 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         sLastInstance = this;
+        ViewCompat.requestApplyInsets(this);
+        post(this::applyVerticalInset);
+    }
+
+    @Override
+    public WindowInsets onApplyWindowInsets(WindowInsets insets) {
+        Insets bars = WindowInsetsCompat.toWindowInsetsCompat(insets, this)
+                .getInsets(WindowInsetsCompat.Type.navigationBars());
+        if (bars.bottom > 0) {
+            applyVerticalInset(bars.bottom);
+        }
+        return super.onApplyWindowInsets(insets);
+    }
+
+    /**
+     * Keeps the top and bottom key caps away from the view and navigation-bar
+     * edges, matching the horizontal side inset. The 24 dp fallback covers IME
+     * windows that do not receive navigation-bar insets themselves.
+     */
+    private void applyVerticalInset() {
+        if (getPaddingBottom() == 0) applyVerticalInset(0);
+    }
+
+    private void applyVerticalInset(int navigationBottom) {
+        final float density = getResources().getDisplayMetrics().density;
+        // The top row's alternate-key hints sit at the upper edge of its caps;
+        // keep enough room that those glyphs are never clipped by the surface.
+        final int top = Math.round(12f * density);
+        final int bottom = navigationBottom > 0
+                ? navigationBottom + Math.round(6f * density)
+                : Math.round(30f * density);
+        if (getPaddingTop() != top || getPaddingBottom() != bottom) {
+            setPadding(getPaddingLeft(), top, getPaddingRight(), bottom);
+        }
     }
     private int mKeyRadiusPx = -1;
     private float mBackgroundDim = 0f;
@@ -885,6 +924,11 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
      * keys are aligned to; the view itself still fills the IME window so the
      * background art covers the empty side too.
      */
+    /** Re-fits the current keyboard to the exact available view width. */
+    void resetKeyboardToWidth(int width) {
+        if (mKeyboard != null) mKeyboard.resetToWidth(width);
+    }
+
     public void setHorizontalScale(float scale) {
         if (mKeyboard == null) return;
         mKeyboard.setHorizontalScale(scale);
@@ -1173,9 +1217,12 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
                     getPaddingLeft() + getPaddingRight(), getPaddingTop() + getPaddingBottom());
         } else {
             int width = mKeyboard.getMinWidth() + getPaddingLeft() + getPaddingRight();
-            if (MeasureSpec.getSize(widthMeasureSpec) < width + 10) {
-                int badWidth = MeasureSpec.getSize(widthMeasureSpec);
-                if (badWidth != width) Log.i(TAG, "ignoring unexpected width=" + badWidth);
+            final int availableWidth = MeasureSpec.getSize(widthMeasureSpec);
+            if (availableWidth > 0 && availableWidth < width) {
+                // The IME window can be narrower than the XML's display width
+                // (for example with rounded-corner side insets). Never measure
+                // past the window; the keyboard is fitted to this width instead.
+                width = availableWidth;
             }
             Log.i(TAG, "onMeasure width=" + width);
             int baseHeight = mKeyboard.getHeight() + getPaddingTop() + getPaddingBottom();
@@ -1213,6 +1260,14 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
         super.onSizeChanged(w, h, oldw, oldh);
         Log.i(TAG, "onSizeChanged, w=" + w + ", h=" + h);
         mViewWidth = w;
+        if (mKeyboard != null && w > 0) {
+            if (LatinIME.sKeyboardSettings != null) {
+                LatinIME.applyOneHanded(this, getContext());
+            } else {
+                mKeyboard.resetToWidth(Math.max(1,
+                        w - getPaddingLeft() - getPaddingRight()));
+            }
+        }
         // Release the buffer, if any and it will be reallocated on the next draw
         mBuffer = null;
     }
@@ -1507,7 +1562,10 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
 
                     final int hintLabelHeight = getLabelHeight(paintHint, hintTextSize);
                     int x = key.width - padding.right;
-                    int baseline = padding.top + hintLabelHeight * 12/10;
+                    // Keep top-row hints below the surface edge; otherwise the
+                    // upper part of glyphs such as ! and @ is clipped.
+                    final boolean topRow = (key.edgeFlags & Keyboard.EDGE_TOP) != 0;
+                    int baseline = padding.top + hintLabelHeight * (topRow ? 22 : 12) / 10;
                     if (Character.getType(hint.charAt(0)) == Character.NON_SPACING_MARK) {
                         drawDeadKeyLabel(canvas, hint, x, baseline, paintHint);
                     } else {
@@ -1523,7 +1581,9 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
 
                     final int hintLabelHeight = getLabelHeight(paintHint, hintTextSize);
                     int x = key.width - padding.right;
-                    int baseline = padding.top + hintLabelHeight * (hint.equals("") ? 12 : 26)/10;
+                    final boolean topRow = (key.edgeFlags & Keyboard.EDGE_TOP) != 0;
+                    int baseline = padding.top + hintLabelHeight
+                            * ((hint.equals("") ? 12 : 26) + (topRow ? 10 : 0)) / 10;
                     if (Character.getType(altHint.charAt(0)) == Character.NON_SPACING_MARK) {
                         drawDeadKeyLabel(canvas, altHint, x, baseline, paintHint);
                     } else {
@@ -2630,6 +2690,14 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
     /** Label colour from the "Key letter colour" setting, or the theme colour. */
     private int getKeyTextColor() {
         int pref = LatinIME.sKeyboardSettings == null ? 0 : LatinIME.sKeyboardSettings.keyTextColor;
+        if (pref == 3) {
+            // "Grey" stays readable on both light and dark key caps instead of
+            // using one mid-grey that disappears on pale themes.
+            int luminance = (Color.red(mKeyTextColor) * 299
+                    + Color.green(mKeyTextColor) * 587
+                    + Color.blue(mKeyTextColor) * 114) / 1000;
+            return luminance > 180 ? 0xFFAEB4BA : 0xFF5F6368;
+        }
         if (pref > 0 && pref < KEY_TEXT_COLORS.length) {
             return KEY_TEXT_COLORS[pref];
         }

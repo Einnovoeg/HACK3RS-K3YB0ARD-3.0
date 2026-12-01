@@ -11,7 +11,17 @@ import android.widget.Toast;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.google.android.material.appbar.MaterialToolbar;
+
 /** Thumbnail picker for the bundled background art. */
+/**
+ * Grid picker for the bundled high-resolution keyboard backgrounds.
+ *
+ * <p>The selected index is stored through {@link BackgroundImages}; the artwork
+ * itself is compiled into the APK, so this screen and the live keyboard remain
+ * fully offline. The leading "None" tile is index 0 and falls back to the active
+ * theme's own background.
+ */
 public class BackgroundImageActivity extends AppCompatActivity {
 
     @Override
@@ -19,6 +29,10 @@ public class BackgroundImageActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_background_images);
         EdgeInsets.apply(this, false);
+
+        MaterialToolbar toolbar = findViewById(R.id.background_toolbar);
+        toolbar.setTitle(R.string.title_background_image);
+        toolbar.setNavigationOnClickListener(v -> finish());
 
         final float density = getResources().getDisplayMetrics().density;
         GridLayout grid = findViewById(R.id.background_grid);
@@ -52,9 +66,14 @@ public class BackgroundImageActivity extends AppCompatActivity {
             ImageView tile = new ImageView(this);
             tile.setScaleType(ImageView.ScaleType.CENTER_CROP);
             tile.setImageResource(BackgroundImages.DRAWABLES[i]);
-            tile.setBackgroundResource(selected == i
+            final boolean isSelected = selected == i;
+            tile.setBackgroundResource(isSelected
                     ? R.drawable.bg_tile_selected : R.drawable.bg_tile);
-            tile.setAlpha(selected == i ? 1f : 0.86f);
+            // The artwork is opaque and would otherwise paint over the border
+            // drawable. Inset the image so the selected tile's blue frame shows.
+            int border = dp(isSelected ? 3 : 1, density);
+            tile.setPadding(border, border, border, border);
+            tile.setAlpha(isSelected ? 1f : 0.86f);
             cell.addView(tile, new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, dp(88, density)));
 
