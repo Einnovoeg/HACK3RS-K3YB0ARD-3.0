@@ -70,6 +70,21 @@ ships as HACK3RS K3YB0ARD 3.0.17. See
 3. Open **HACK3RS K3YB0ARD 3.0.17** and follow the setup buttons: enable the
    keyboard in Android settings, then select it as the current keyboard.
 
+### Verify the download
+
+Every release includes a SHA-256 checksum file. Download
+[`hack3rs-keyboard-3.0.17.apk.sha256`](../../releases/download/v3.0.17/hack3rs-keyboard-3.0.17.apk.sha256)
+and place it next to the APK, then run one of:
+
+```bash
+shasum -a 256 -c hack3rs-keyboard-3.0.17.apk.sha256   # macOS
+sha256sum -c hack3rs-keyboard-3.0.17.apk.sha256       # Linux
+```
+
+Both commands should print `hack3rs-keyboard-3.0.17.apk: OK`. The expected
+SHA-256 is
+`f2736abc5189417e27e22d1bd8e3fc4739053973661c43182a759f2a8a834b52`.
+
 ### With Obtainium
 
 The badge at the top opens [Obtainium](https://github.com/ImranR98/Obtainium).
