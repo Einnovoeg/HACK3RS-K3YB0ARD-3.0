@@ -11,7 +11,7 @@ Gingerbread keyboard. The upstream project name is kept in the credits; this for
 ships as HACK3RS K3YB0ARD 3.0.17. See
 [Credits and licences](#credits-and-licences).
 
-[![Add to Obtainium](https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_beta.svg)](https://obtainium.imranr.dev/)
+[![Add to Obtainium](docs/assets/obtainium-badge.svg)](https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fadd%2Fhttps%3A%2F%2Fgithub.com%2FEinnovoeg%2Fhackerskeyboard)
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/einnovoeg)
 
@@ -87,10 +87,14 @@ SHA-256 is
 
 ### With Obtainium
 
-The badge at the top opens [Obtainium](https://github.com/ImranR98/Obtainium).
-Add this repository's GitHub URL in Obtainium to receive future release updates.
-The badge intentionally uses the generic Obtainium landing page so the repository
-contains no account-specific links.
+Tap the badge at the top on your phone. It opens [Obtainium](https://github.com/ImranR98/Obtainium)
+with this repository already filled in, so you only confirm **Add**; updates then
+arrive through this repository's releases. The badge uses Obtainium's public
+redirect page, which also offers a download if Obtainium is not installed yet.
+
+To add it by hand instead, paste `https://github.com/Einnovoeg/hackerskeyboard`
+into Obtainium's **Add App** screen. Each release carries the APK and its SHA-256
+checksum; Obtainium installs the APK and ignores the checksum file.
 
 ### Build from source
 
