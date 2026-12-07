@@ -70,6 +70,11 @@ public class KeyboardSwitcher implements
     public static final int KEYBOARDMODE_SYMBOLS_WITH_SETTINGS_KEY = R.id.mode_symbols_with_settings_key;
 
     public static final String DEFAULT_LAYOUT_ID = "0";
+
+    /** A corrupt theme id must not take the keyboard down. */
+    private static int parseLayoutId(String raw) {
+        return GlobalKeyboardSettings.parseInt(raw, Integer.parseInt(DEFAULT_LAYOUT_ID));
+    }
     public static final String PREF_KEYBOARD_LAYOUT = "pref_keyboard_layout";
     static final int[] THEMES = new int[] {
         R.layout.input_ics,
@@ -200,7 +205,7 @@ public class KeyboardSwitcher implements
                     == android.content.res.Configuration.UI_MODE_NIGHT_YES;
             prefs.edit().putString(PREF_KEYBOARD_LAYOUT, night ? "8" : "9").apply();
         }
-        sInstance.mLayoutId = Integer.valueOf(prefs.getString(
+        sInstance.mLayoutId = parseLayoutId(prefs.getString(
                 PREF_KEYBOARD_LAYOUT, DEFAULT_LAYOUT_ID));
 
         sInstance.updateSettingsKeyState(prefs);
@@ -423,6 +428,14 @@ public class KeyboardSwitcher implements
         }
     }
 
+    /** The letter layout for a keyboard mode: 0 plain four-row, 1 compact, 2 full. */
+    static int letterLayoutXml(int mode) {
+        if (mode == 0) {
+            return KBD_QWERTY;
+        }
+        return mode == 1 ? KBD_COMPACT : fullLayoutXml();
+    }
+
     /** Only letter boards have the optional 1-0 row; symbol/phone boards keep theirs. */
     static boolean shouldHideNumberRow(int xml) {
         GlobalKeyboardSettings settings = LatinIME.sKeyboardSettings;
@@ -449,7 +462,7 @@ public class KeyboardSwitcher implements
             case MODE_EMAIL:
             case MODE_IM:
             case MODE_WEB:
-                return new KeyboardId(mFullMode == 1 ? KBD_COMPACT : fullLayoutXml(),
+                return new KeyboardId(letterLayoutXml(mFullMode),
                         KEYBOARDMODE_NORMAL, true, hasVoice);
             }
         }
@@ -718,7 +731,7 @@ public class KeyboardSwitcher implements
             if (mInputView != null) {
                 mInputView.closing();
             }
-            if (THEMES.length <= newLayout) {
+            if (newLayout < 0 || THEMES.length <= newLayout) {
                 newLayout = Integer.valueOf(DEFAULT_LAYOUT_ID);
             }
 
@@ -785,7 +798,7 @@ public class KeyboardSwitcher implements
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences,
             String key) {
         if (PREF_KEYBOARD_LAYOUT.equals(key)) {
-            changeLatinKeyboardView(Integer.valueOf(sharedPreferences
+            changeLatinKeyboardView(parseLayoutId(sharedPreferences
                     .getString(key, DEFAULT_LAYOUT_ID)), true);
         } else if (LatinIMESettings.PREF_SETTINGS_KEY.equals(key)) {
             updateSettingsKeyState(sharedPreferences);

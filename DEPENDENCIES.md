@@ -1,7 +1,7 @@
 # Dependencies
 
 The public project does not contain tests or test-only jars. The versions below
-are the ones used by release 3.0.17.
+are the ones used by release 3.0.0.
 
 ## Runtime libraries (shipped in the APK)
 

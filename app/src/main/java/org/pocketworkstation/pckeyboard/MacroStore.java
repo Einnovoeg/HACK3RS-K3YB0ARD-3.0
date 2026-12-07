@@ -66,6 +66,7 @@ public class MacroStore {
 
     public static void put(Context context, String name, String steps) {
         if (name == null || name.trim().isEmpty()) return;
+        if (steps == null || steps.trim().isEmpty()) return;
         List<Macro> macros = load(context);
         for (int i = macros.size() - 1; i >= 0; i--) {
             if (macros.get(i).name.equals(name.trim())) macros.remove(i);

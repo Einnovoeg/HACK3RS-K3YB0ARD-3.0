@@ -43,11 +43,13 @@ public class PerAppThemeActivity extends AppCompatActivity {
     }
 
     private void chooseTheme() {
-        final String[] labels = getResources().getStringArray(R.array.keyboard_layout_modes);
+        final String[] labels = AppThemeRules.themeLabels(this);
         new AlertDialog.Builder(this)
                 .setTitle(R.string.rule_choose_theme)
                 .setItems(labels, (dialog, which) -> {
-                    AppThemeRules.put(this, mPendingPackage, which);
+                    // The list position is not the theme id: the picker is ordered
+                    // for display, while the keyboard indexes its own theme table.
+                    AppThemeRules.put(this, mPendingPackage, AppThemeRules.themeAt(this, which));
                     mPackage.setText("");
                     render();
                 })
@@ -80,7 +82,7 @@ public class PerAppThemeActivity extends AppCompatActivity {
                     LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
             Button remove = new Button(this, null, android.R.attr.borderlessButtonStyle);
-            remove.setText(android.R.string.cancel);
+            remove.setText(R.string.action_remove);
             remove.setAllCaps(false);
             remove.setOnClickListener(v -> {
                 AppThemeRules.remove(this, rule.packageName);
@@ -90,9 +92,10 @@ public class PerAppThemeActivity extends AppCompatActivity {
 
             View divider = new View(this);
             divider.setBackgroundColor(0x22808080);
+            int hairline = Math.max(1, Math.round(getResources().getDisplayMetrics().density));
             mList.addView(row);
             mList.addView(divider, new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, 1));
+                    LinearLayout.LayoutParams.MATCH_PARENT, hairline));
         }
     }
 }

@@ -137,6 +137,23 @@ public final class GlobalKeyboardSettings {
     public static final int FLAG_PREF_RESET_MODE_OVERRIDE = 0x10;
     private int mCurrentFlags = 0;
     
+    /** Never let a corrupted or hand-edited value crash the keyboard. */
+    static int parseInt(String val, int fallback) {
+        try {
+            return Integer.parseInt(val.trim());
+        } catch (RuntimeException e) {
+            return fallback;
+        }
+    }
+
+    static float parseFloat(String val, float fallback) {
+        try {
+            return Float.parseFloat(val.trim());
+        } catch (RuntimeException e) {
+            return fallback;
+        }
+    }
+
     private interface BooleanPref {
         void set(boolean val);
         boolean getDefault();
@@ -153,19 +170,19 @@ public final class GlobalKeyboardSettings {
         final Resources res = resources;
 
         addStringPref("pref_keyboard_mode_portrait", new StringPref() {
-            public void set(String val) { keyboardModePortrait = Integer.valueOf(val); }
+            public void set(String val) { keyboardModePortrait = parseInt(val, 0); }
             public String getDefault() { return res.getString(R.string.default_keyboard_mode_portrait); }
             public int getFlags() { return FLAG_PREF_RESET_KEYBOARDS | FLAG_PREF_RESET_MODE_OVERRIDE; }
         });
 
         addStringPref("pref_keyboard_mode_landscape", new StringPref() {
-            public void set(String val) { keyboardModeLandscape = Integer.valueOf(val); }
+            public void set(String val) { keyboardModeLandscape = parseInt(val, 2); }
             public String getDefault() { return res.getString(R.string.default_keyboard_mode_landscape); }
             public int getFlags() { return FLAG_PREF_RESET_KEYBOARDS | FLAG_PREF_RESET_MODE_OVERRIDE; }
         });
 
         addStringPref("pref_key_layout", new StringPref() {
-            public void set(String val) { keyboardLayout = Integer.valueOf(val); }
+            public void set(String val) { keyboardLayout = parseInt(val, 0); }
             public String getDefault() { return "0"; }
             // A different layout means different key files, so drop the cached keyboards
             // and rebuild the view that shows them.
@@ -185,7 +202,7 @@ public final class GlobalKeyboardSettings {
         });
 
         addStringPref("pref_slide_keys_int", new StringPref() {
-            public void set(String val) { sendSlideKeys = Integer.valueOf(val); }
+            public void set(String val) { sendSlideKeys = parseInt(val, 0); }
             public String getDefault() { return "0"; }
             public int getFlags() { return FLAG_PREF_NONE; }
         });
@@ -197,7 +214,7 @@ public final class GlobalKeyboardSettings {
         });
 
         addStringPref("pref_popup_content", new StringPref() {
-            public void set(String val) { popupKeyboardFlags = Integer.valueOf(val); }
+            public void set(String val) { popupKeyboardFlags = parseInt(val, 0); }
             public String getDefault() { return res.getString(R.string.default_popup_content); }
             public int getFlags() { return FLAG_PREF_RESET_KEYBOARDS; }
         });
@@ -209,73 +226,73 @@ public final class GlobalKeyboardSettings {
         });
 
         addStringPref("pref_label_scale_v2", new StringPref() {
-            public void set(String val) { labelScalePref = Float.valueOf(val); }
+            public void set(String val) { labelScalePref = parseFloat(val, 1.0f); }
             public String getDefault() { return "1.0"; }
             public int getFlags() { return FLAG_PREF_RECREATE_INPUT_VIEW; }
         });
 
         addStringPref("pref_candidate_scale", new StringPref() {
-            public void set(String val) { candidateScalePref = Float.valueOf(val); }
+            public void set(String val) { candidateScalePref = parseFloat(val, 1.0f); }
             public String getDefault() { return "1.0"; }
             public int getFlags() { return FLAG_PREF_RESET_KEYBOARDS; }
         });
 
         addStringPref("pref_top_row_scale", new StringPref() {
-            public void set(String val) { topRowScale = Float.valueOf(val); }
+            public void set(String val) { topRowScale = parseFloat(val, 1.0f); }
             public String getDefault() { return "1.0"; }
             public int getFlags() { return FLAG_PREF_RESET_KEYBOARDS; }
         });
 
         addStringPref("pref_ctrl_a_override", new StringPref() {
-            public void set(String val) { ctrlAOverride = Integer.valueOf(val); }
+            public void set(String val) { ctrlAOverride = parseInt(val, 0); }
             public String getDefault() { return res.getString(R.string.default_ctrl_a_override); }
             public int getFlags() { return FLAG_PREF_RESET_KEYBOARDS; }
         });
 
         addStringPref("pref_chording_ctrl_key", new StringPref() {
-            public void set(String val) { chordingCtrlKey = Integer.valueOf(val); }
+            public void set(String val) { chordingCtrlKey = parseInt(val, 0); }
             public String getDefault() { return res.getString(R.string.default_chording_ctrl_key); }
             public int getFlags() { return FLAG_PREF_RESET_KEYBOARDS; }
         });
 
         addStringPref("pref_chording_alt_key", new StringPref() {
-            public void set(String val) { chordingAltKey = Integer.valueOf(val); }
+            public void set(String val) { chordingAltKey = parseInt(val, 0); }
             public String getDefault() { return res.getString(R.string.default_chording_alt_key); }
             public int getFlags() { return FLAG_PREF_RESET_KEYBOARDS; }
         });
 
         addStringPref("pref_chording_meta_key", new StringPref() {
-            public void set(String val) { chordingMetaKey = Integer.valueOf(val); }
+            public void set(String val) { chordingMetaKey = parseInt(val, 0); }
             public String getDefault() { return res.getString(R.string.default_chording_meta_key); }
             public int getFlags() { return FLAG_PREF_RESET_KEYBOARDS; }
         });
 
         addStringPref("pref_click_volume", new StringPref() {
-            public void set(String val) { keyClickVolume = Float.valueOf(val); }
+            public void set(String val) { keyClickVolume = parseFloat(val, 0f); }
             public String getDefault() { return res.getString(R.string.default_click_volume); }
             public int getFlags() { return FLAG_PREF_NONE; }
         });
 
         addStringPref("pref_click_method", new StringPref() {
-            public void set(String val) { keyClickMethod = Integer.valueOf(val); }
+            public void set(String val) { keyClickMethod = parseInt(val, 0); }
             public String getDefault() { return res.getString(R.string.default_click_method); }
             public int getFlags() { return FLAG_PREF_NONE; }
         });
 
         addStringPref("pref_key_style", new StringPref() {
-            public void set(String val) { keyStyle = Integer.valueOf(val); }
+            public void set(String val) { keyStyle = parseInt(val, 1); }
             public String getDefault() { return res.getString(R.string.default_key_style); }
             public int getFlags() { return FLAG_PREF_NONE; }
         });
 
         addStringPref("pref_key_font", new StringPref() {
-            public void set(String val) { keyFont = Integer.valueOf(val); }
+            public void set(String val) { keyFont = parseInt(val, 0); }
             public String getDefault() { return res.getString(R.string.default_key_font); }
             public int getFlags() { return FLAG_PREF_NONE; }
         });
 
         addStringPref("pref_key_text_color", new StringPref() {
-            public void set(String val) { keyTextColor = Integer.valueOf(val); }
+            public void set(String val) { keyTextColor = parseInt(val, 0); }
             public String getDefault() { return res.getString(R.string.default_key_text_color); }
             public int getFlags() { return FLAG_PREF_NONE; }
         });
@@ -299,7 +316,7 @@ public final class GlobalKeyboardSettings {
         });
 
         addStringPref("pref_key_effect", new StringPref() {
-            public void set(String val) { keyEffect = Integer.valueOf(val); }
+            public void set(String val) { keyEffect = parseInt(val, 0); }
             public String getDefault() { return res.getString(R.string.default_key_effect); }
             public int getFlags() { return FLAG_PREF_NONE; }
         });
@@ -334,13 +351,13 @@ public final class GlobalKeyboardSettings {
         });
 
         addStringPref("pref_key_press_effect", new StringPref() {
-            public void set(String val) { keyPressEffect = Integer.valueOf(val); }
+            public void set(String val) { keyPressEffect = parseInt(val, 0); }
             public String getDefault() { return res.getString(R.string.default_key_press_effect); }
             public int getFlags() { return FLAG_PREF_NONE; }
         });
 
         addStringPref("pref_key_rgb_mode", new StringPref() {
-            public void set(String val) { keyRgbMode = Integer.valueOf(val); }
+            public void set(String val) { keyRgbMode = parseInt(val, RGB_OFF); }
             public String getDefault() { return res.getString(R.string.default_key_rgb_mode); }
             public int getFlags() { return FLAG_PREF_NONE; }
         });
@@ -373,13 +390,13 @@ public final class GlobalKeyboardSettings {
         });
 
         addStringPref("pref_key_glyphs", new StringPref() {
-            public void set(String val) { keyGlyphs = Integer.valueOf(val); }
+            public void set(String val) { keyGlyphs = parseInt(val, 0); }
             public String getDefault() { return res.getString(R.string.default_key_glyphs); }
             public int getFlags() { return FLAG_PREF_NONE; }
         });
 
         addStringPref("pref_key_sound_profile", new StringPref() {
-            public void set(String val) { keySoundProfile = Integer.valueOf(val); }
+            public void set(String val) { keySoundProfile = parseInt(val, 0); }
             public String getDefault() { return res.getString(R.string.default_key_sound_profile); }
             public int getFlags() { return FLAG_PREF_NONE; }
         });

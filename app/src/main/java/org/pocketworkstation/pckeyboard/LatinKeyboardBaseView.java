@@ -18,6 +18,7 @@ package org.pocketworkstation.pckeyboard;
 
 import android.content.Context;
 import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
 import android.content.res.Resources;
 import android.content.res.TypedArray;
 import android.graphics.Bitmap;
@@ -387,6 +388,10 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
     private int mKeyRadiusPx = -1;
     private float mBackgroundDim = 0f;
     private Drawable mBackgroundImage;
+    /** True while the Appearance Studio owns the backdrop and key colours. */
+    private boolean mStudioBackdrop;
+    private String mStudioPhotoPath;
+    private Drawable mStudioPhotoDrawable;
     private int mBackgroundIndex = -1;
     private float mPinchStartSpan = 0f;
     private float mPinchStartScale = 1f;
@@ -1003,6 +1008,16 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
      * @return true if the shift is in a pressed state, false otherwise. If there is
      * no shift key on the keyboard or there is no keyboard attached, it returns false.
      */
+    /** Current theme's key label colour, for panels that mimic the keyboard. */
+    public int getThemeTextColor() {
+        return mKeyTextColor;
+    }
+
+    /** User-selected accent colour, or 0 when the theme has none. */
+    public int getThemeAccentColor() {
+        return accentColor();
+    }
+
     public int getShiftState() {
         if (mKeyboard != null) {
             return mKeyboard.getShiftState();
@@ -1094,6 +1109,8 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
      * reads through the gaps and through the caps themselves.
      */
     private void syncBackgroundImage() {
+        // The Appearance Studio sets its own photo/panel and palette.
+        if (mStudioBackdrop) return;
         if (!mThemeBackgroundCaptured) {
             mThemeBackground = getBackground();
             mThemeBackgroundCaptured = true;
@@ -1114,8 +1131,57 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
         invalidate();
     }
 
+    /**
+     * Applies a generated palette and, when set, the cropped photo backdrop.
+     * A null photo path keeps the palette panel behind the keys.
+     */
+    public void applyStudioPalette(int panel, int key, int pressed, int text,
+            int hint, int accent, String photoPath) {
+        mStudioBackdrop = true;
+        mKeyTextColor = text;
+        mKeyHintColor = hint;
+        if (mKeyBackground != null) {
+            int active = AppearanceStudio.blend(accent, key, 0.60f);
+            int checked = AppearanceStudio.blend(accent, key, 0.38f);
+            int[][] states = {
+                    {android.R.attr.state_pressed, android.R.attr.state_active},
+                    {android.R.attr.state_pressed},
+                    {android.R.attr.state_active},
+                    {android.R.attr.state_checkable, android.R.attr.state_checked},
+                    {}
+            };
+            int[] colors = {pressed, pressed, active, checked, key};
+            mKeyBackground.setTintList(new ColorStateList(states, colors));
+        }
+        if (photoPath == null) {
+            mBackgroundImage = null;
+            setBackgroundColor(panel);
+        } else {
+            applyStudioBackdrop(photoPath);
+        }
+        invalidate();
+    }
+
+    private void applyStudioBackdrop(String path) {
+        if (path.equals(mStudioPhotoPath) && mStudioPhotoDrawable != null) {
+            setBackground(mStudioPhotoDrawable);
+            mBackgroundImage = mStudioPhotoDrawable;
+            updateKeyCapAlpha();
+            return;
+        }
+        Drawable drawable = Drawable.createFromPath(path);
+        if (drawable == null) return;
+        mStudioPhotoPath = path;
+        mStudioPhotoDrawable = drawable;
+        drawable.setBounds(0, 0, getWidth(), getHeight());
+        setBackground(drawable);
+        mBackgroundImage = drawable;
+        updateKeyCapAlpha();
+    }
+
     /** Sets the bundled art drawn under the animation effect; null clears it. */
     public void applyBackgroundImage(Drawable drawable) {
+        mStudioBackdrop = false;
         mBackgroundImage = drawable;
         if (drawable != null) {
             drawable.setBounds(0, 0, getWidth(), getHeight());
@@ -1135,9 +1201,14 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
         if (drawable instanceof GradientDrawable) {
             ((GradientDrawable) drawable).setCornerRadius(radiusPx);
         } else if (drawable instanceof StateListDrawable) {
-            StateListDrawable states = (StateListDrawable) drawable;
-            for (int i = 0; i < states.getStateCount(); i++) {
-                applyKeyRadius(states.getStateDrawable(i), radiusPx);
+            // getStateCount()/getStateDrawable() only exist from API 29. On
+            // Android 8/9 the selector keeps its own corners instead of the
+            // whole keyboard failing with NoSuchMethodError.
+            if (android.os.Build.VERSION.SDK_INT >= 29) {
+                StateListDrawable states = (StateListDrawable) drawable;
+                for (int i = 0; i < states.getStateCount(); i++) {
+                    applyKeyRadius(states.getStateDrawable(i), radiusPx);
+                }
             }
         } else if (drawable instanceof LayerDrawable) {
             LayerDrawable layers = (LayerDrawable) drawable;

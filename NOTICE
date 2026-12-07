@@ -1,4 +1,4 @@
-HACK3RS K3YB0ARD 3.0.17
+HACK3RS K3YB0ARD 3.0.0
 Copyright 2026 HACK3RS K3YB0ARD contributors
 
 This product is a derivative work of Hacker's Keyboard:
@@ -35,6 +35,23 @@ Google Fonts typefaces offered by the font library
     https://openfontlicense.org/
     The complete OFL text is in third_party/OFL-1.1.txt. Font binaries are not
     bundled; they are downloaded only after an explicit user action.
+
+FrequencyWords English frequency list (dictionaries/en_frequency.txt and the
+generated app/src/main/res/raw/main.dict)
+    Copyright (c) 2016 Hermit Dave
+    Content licensed CC BY-SA 4.0
+    https://creativecommons.org/licenses/by-sa/4.0/
+    https://github.com/hermitdave/FrequencyWords
+    Derived from the OpenSubtitles2018 corpus. FrequencyWords' own generator
+    code is MIT; this project's dictgen/build_dictionary.py is Apache 2.0.
+
+Unicode emoji data (app/src/main/assets/emoji.tsv)
+    Derived from Unicode emoji-test.txt, emoji-data.txt and the CLDR English
+    annotations.
+    Copyright (c) 1991-2026 Unicode, Inc.
+    Unicode License v3
+    https://www.unicode.org/license.txt
+    The complete licence text is in third_party/UNICODE-LICENSE.txt.
 
 The full Apache License 2.0 text is in LICENSE. The repository's own changes are
 released under the same licence. Third-party components remain under their own

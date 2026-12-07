@@ -1,4 +1,4 @@
-# HACK3RS K3YB0ARD 3.0.17
+# HACK3RS K3YB0ARD 3.0.0
 
 A five-row, PC-style soft keyboard for Android, rebuilt for modern devices with
 a clean Material look, deep visual customisation, and the desktop keys Android
@@ -8,7 +8,7 @@ and a five-row layout** for terminals, SSH clients and remote desktops.
 This is a fork of the original [Hacker's Keyboard](https://github.com/klausw/hackerskeyboard)
 by Klaus Weidner and contributors, which in turn descends from the AOSP
 Gingerbread keyboard. The upstream project name is kept in the credits; this fork
-ships as HACK3RS K3YB0ARD 3.0.17. See
+ships as HACK3RS K3YB0ARD 3.0.0. See
 [Credits and licences](#credits-and-licences).
 
 [![Add to Obtainium](docs/assets/obtainium-badge.svg)](https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fadd%2Fhttps%3A%2F%2Fgithub.com%2FEinnovoeg%2Fhackerskeyboard)
@@ -46,6 +46,9 @@ ships as HACK3RS K3YB0ARD 3.0.17. See
 - **Font library** with 13 downloadable Google Fonts — Space Mono, Bebas Neue,
   Anton, Press Start 2P, VT323, Righteous, Russo One, Pacifico, Lobster,
   Audiowide, Archivo Black, Playfair Display and Oswald — previewed before download.
+- **Appearance Studio** — pick any photo, crop it to the keyboard's own aspect,
+  generate a matching palette from it, save palettes as favourites and apply
+  Material You dynamic colour on Android 12+ without removing the 36 themes.
 - **Vial-style per-layer key remapping** for letters, symbols, compact and phone
   boards, including optional label and colour overrides.
 
@@ -55,6 +58,8 @@ ships as HACK3RS K3YB0ARD 3.0.17. See
 - Gamepad panel that emits controller key events, with Xbox/Switch/PlayStation
   glyph sets, its own theme/background and side swapping.
 - Clipboard history, text snippets, macros and per-app theme rules.
+- Offline emoji picker with nine categories, keyword search, recents,
+  favourites, skin tones and styling that follows the active theme.
 - Adjustable height, one-handed mode, key sounds (ten mechanical packs, system
   tone or spoken letters), haptics and a mute-when-device-muted guard.
 - Adaptive launcher icon, portrait/landscape layouts and no ads or telemetry.
@@ -63,27 +68,27 @@ ships as HACK3RS K3YB0ARD 3.0.17. See
 
 ### From a release
 
-1. Download `hack3rs-keyboard-3.0.17.apk` from the
+1. Download `hack3rs-keyboard-3.0.0.apk` from the
    [Releases](../../releases) page.
 2. Install it. Allow “install unknown apps” for your browser or file manager if
    prompted.
-3. Open **HACK3RS K3YB0ARD 3.0.17** and follow the setup buttons: enable the
+3. Open **HACK3RS K3YB0ARD 3.0.0** and follow the setup buttons: enable the
    keyboard in Android settings, then select it as the current keyboard.
 
 ### Verify the download
 
 Every release includes a SHA-256 checksum file. Download
-[`hack3rs-keyboard-3.0.17.apk.sha256`](../../releases/download/v3.0.17/hack3rs-keyboard-3.0.17.apk.sha256)
+[`hack3rs-keyboard-3.0.0.apk.sha256`](../../releases/download/v3.0.0/hack3rs-keyboard-3.0.0.apk.sha256)
 and place it next to the APK, then run one of:
 
 ```bash
-shasum -a 256 -c hack3rs-keyboard-3.0.17.apk.sha256   # macOS
-sha256sum -c hack3rs-keyboard-3.0.17.apk.sha256       # Linux
+shasum -a 256 -c hack3rs-keyboard-3.0.0.apk.sha256   # macOS
+sha256sum -c hack3rs-keyboard-3.0.0.apk.sha256       # Linux
 ```
 
-Both commands should print `hack3rs-keyboard-3.0.17.apk: OK`. The expected
+Both commands should print `hack3rs-keyboard-3.0.0.apk: OK`. The expected
 SHA-256 is
-`f2736abc5189417e27e22d1bd8e3fc4739053973661c43182a759f2a8a834b52`.
+`6e3f826746a14798c72072b54e31b3459050b6e2d6b0016f8ad6a55a44e4a272`.
 
 ### With Obtainium
 
@@ -118,7 +123,7 @@ Or build an unsigned release APK and sign it with your own keystore:
 ./gradlew :app:assembleRelease
 $ANDROID_HOME/build-tools/37.0.0/apksigner sign \
   --ks /path/to/your-keystore.jks \
-  --out hack3rs-keyboard-3.0.17.apk \
+  --out hack3rs-keyboard-3.0.0.apk \
   app/build/outputs/apk/release/app-release-unsigned.apk
 ```
 
@@ -127,7 +132,7 @@ See [DEPENDENCIES.md](DEPENDENCIES.md) for the full dependency and version list.
 ### Enable the keyboard
 
 1. **Settings → System → Languages & input → On-screen keyboard → Manage keyboards**
-   and enable **HACK3RS K3YB0ARD 3.0.17**.
+   and enable **HACK3RS K3YB0ARD 3.0.0**.
 2. Select it from the keyboard switcher or set it as the default input method.
 3. To use it only sometimes, keep another keyboard as default and switch with the
    keyboard button in the navigation bar.
@@ -177,6 +182,8 @@ Settings are a grouped hub, searchable and previewed live:
   app's private files directory. Users can remove them at any time.
 - Clipboard history, snippets, macros, per-app theme rules, diagnostics and
   settings stay in the app's private data directory. They are not uploaded.
+- Appearance Studio photos are cropped on device and copied into app-private
+  storage. They are excluded from cloud backup and never leave the phone.
 - The IME service is protected by `BIND_INPUT_METHOD`; internal editor activities
   are not exported. The launcher entry and settings entry are exported as required
   by Android. No content provider, cleartext endpoint or embedded WebView is used.

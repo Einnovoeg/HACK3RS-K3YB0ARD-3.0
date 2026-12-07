@@ -2,6 +2,7 @@
 .tmp/
 .gradle/
 .gradle-home/
+.robolectric-m2/
 build/
 app/build/
 /app/release/

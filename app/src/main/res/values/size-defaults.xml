@@ -21,7 +21,8 @@
 <resources>
     <string name="default_height_portrait">33%</string>
     <string name="default_height_landscape">55%</string>
-    <!-- 2 = full 5-row layout: number row, Tab/Ctrl/Alt/Esc and arrow cluster. -->
-    <string name="default_keyboard_mode_portrait">2</string>
+    <!-- 1 = compact 5-row layout (the comfortable portrait default).
+         2 = full 5-row layout with the extra number/function row. -->
+    <string name="default_keyboard_mode_portrait">1</string>
     <string name="default_keyboard_mode_landscape">2</string>
 </resources>

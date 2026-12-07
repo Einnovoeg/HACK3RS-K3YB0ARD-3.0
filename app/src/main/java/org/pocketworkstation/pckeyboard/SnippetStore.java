@@ -70,6 +70,8 @@ public class SnippetStore {
 
     public static void put(Context context, String trigger, String text) {
         if (trigger == null || trigger.trim().isEmpty()) return;
+        // An empty expansion would delete the trigger word when it fires.
+        if (text == null || text.trim().isEmpty()) return;
         String key = trigger.trim();
         List<Snippet> list = load(context);
         for (int i = list.size() - 1; i >= 0; i--) {
@@ -108,7 +110,8 @@ public class SnippetStore {
         String word = text.substring(start, end);
 
         for (Snippet snippet : load(ime)) {
-            if (snippet.trigger.equals(word)) {
+            // Guard against empty expansions stored by older builds.
+            if (snippet.trigger.equals(word) && !snippet.text.trim().isEmpty()) {
                 ic.beginBatchEdit();
                 ic.deleteSurroundingText(end - start, 0);
                 ic.commitText(snippet.text + " ", 1);

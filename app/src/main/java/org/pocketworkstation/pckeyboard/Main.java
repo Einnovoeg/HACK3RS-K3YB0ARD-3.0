@@ -56,6 +56,7 @@ public class Main extends AppCompatActivity {
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        KeyboardDefaults.applyOnce(this);
         setContentView(R.layout.main);
 
         MaterialToolbar toolbar = findViewById(R.id.main_toolbar);

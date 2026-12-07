@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report a defect in HACK3RS K3YB0ARD 3.0.17
+about: Report a defect in HACK3RS K3YB0ARD 3.0.0
 title: ''
 labels: ''
 assignees: ''

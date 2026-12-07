@@ -71,6 +71,7 @@ private:
     unsigned short toLowerCase(unsigned short c);
     void getWordsRec(int pos, int depth, int maxDepth, bool completion, int frequency,
             int inputIndex, int diffs);
+    void getFuzzyWordsRec(int pos, int depth, int inputIndex, bool edited, int snr);
     int isValidWordRec(int pos, unsigned short *word, int offset, int length);
     void registerNextLetter(unsigned short c);
 
@@ -93,6 +94,8 @@ private:
 
     int mFullWordMultiplier;
     int mTypedLetterMultiplier;
+    int mFuzzyEditDivisor;
+    int mFuzzyTranspositionWeight;
     int mDictSize;
     int *mNextLettersFrequencies;
     int mNextLettersSize;

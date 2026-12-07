@@ -1,5 +1,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Dictionary plugin packages are looked up by broadcast intent; without
+         this declaration Android 11+ hides them from the keyboard. -->
+    <queries>
+        <intent>
+            <action android:name="com.menny.android.anysoftkeyboard.DICTIONARY" />
+        </intent>
+    </queries>
+
     <uses-permission android:name="android.permission.VIBRATE"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.INTERNET"/>
@@ -101,6 +109,14 @@
         <activity android:name="BackgroundImageActivity"
                 android:exported="false"
                 android:label="@string/background_images_title" />
+
+        <activity android:name="AppearanceStudioActivity"
+                android:exported="false"
+                android:label="@string/title_appearance_studio" />
+
+        <activity android:name="PhotoCropActivity"
+                android:exported="false"
+                android:label="@string/crop_title" />
 
         <activity android:name="FontLibraryActivity"
                 android:exported="false"

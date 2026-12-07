@@ -94,10 +94,11 @@
             android:keyEdgeFlags="left"
             android:keyLabel="SyRq" />
         <Key
-            android:codes="@integer/key_settings"
-            android:keyIcon="@drawable/sym_keyboard_settings"
-            android:iconPreview="@drawable/sym_keyboard_feedback_settings"
+            android:codes="@integer/key_tab"
+            android:keyIcon="@drawable/sym_keyboard_tab"
+            android:iconPreview="@drawable/sym_keyboard_feedback_tab"
             android:keyWidth="9%p"
+            android:popupKeyboard="@xml/popup_tab"
             android:isModifier="true" />
         <Key
             android:codes="@integer/key_fkey_f7"

@@ -24,6 +24,7 @@ public class SearchSettingsActivity extends AppCompatActivity {
             // title, keywords, destination
             {"Keyboard theme", "theme themes skin skins colour color layout style wood ocean forest sunset nebula rose sandstone midnight aurora cyberpunk paper carbon oled material lagoon ember cobalt blossom glacier obsidian orchid reef crimson arctic graphite solar", "appearance"},
             {"Background image", "background image images wallpaper art photo picture backdrop abyss solar corona orchid titanium reef volcano arctic mirage lagoon ember cobalt blossom glacier obsidian high resolution", "appearance"},
+            {"Appearance Studio", "appearance studio photo crop palette generated colour color material you dynamic favourites favourites theme", "appearance"},
             {"Background animation", "effect effects animation animated background matrix stars starfield aurora scanlines rain bubbles neon grid fireflies plasma snow vortex ripples beams flow constellation lava lamp tidal waves meteor shower", "appearance"},
             {"Animation speed", "animation background speed fast slow motion tempo", "appearance"},
             {"Animation intensity", "animation intensity strength opacity fade background effect", "appearance"},

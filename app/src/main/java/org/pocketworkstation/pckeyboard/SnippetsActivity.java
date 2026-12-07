@@ -37,7 +37,12 @@ public class SnippetsActivity extends AppCompatActivity {
                 Toast.makeText(this, R.string.snippet_need_trigger, Toast.LENGTH_SHORT).show();
                 return;
             }
-            SnippetStore.put(this, trigger, mExpansion.getText().toString());
+            String expansion = mExpansion.getText().toString();
+            if (expansion.trim().isEmpty()) {
+                Toast.makeText(this, R.string.snippet_need_expansion, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            SnippetStore.put(this, trigger, expansion);
             mTrigger.setText("");
             mExpansion.setText("");
             render();
@@ -70,7 +75,7 @@ public class SnippetsActivity extends AppCompatActivity {
                     LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
             Button remove = new Button(this, null, android.R.attr.borderlessButtonStyle);
-            remove.setText(android.R.string.cancel);
+            remove.setText(R.string.action_remove);
             remove.setAllCaps(false);
             remove.setOnClickListener(v -> {
                 SnippetStore.remove(this, snippet.trigger);

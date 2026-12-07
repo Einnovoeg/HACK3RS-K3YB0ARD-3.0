@@ -362,7 +362,9 @@ public class UserBigramDictionary extends ExpandableDictionary {
                 int pairId;
                 if (c.moveToFirst()) {
                     // existing pair
-                    pairId = c.getInt(c.getColumnIndex(MAIN_COLUMN_ID));
+                    // The projection is exactly {MAIN_COLUMN_ID}, so column 0 is
+                    // the id; getColumnIndex() could return -1 and crash getInt().
+                    pairId = c.getInt(0);
                     db.delete(FREQ_TABLE_NAME, FREQ_COLUMN_PAIR_ID + "=?",
                             new String[] { Integer.toString(pairId) });
                 } else {

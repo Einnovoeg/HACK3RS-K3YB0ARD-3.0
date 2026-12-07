@@ -19,6 +19,17 @@
             android:key="pref_keyboard_layout"
             android:persistent="true"
             android:title="@string/keyboard_layout" />
+
+        <Preference android:layout="@layout/preference_hk"
+            android:icon="@drawable/ic_hk_theme"
+            android:key="pref_appearance_studio"
+            android:persistent="false"
+            android:summary="@string/summary_appearance_studio"
+            android:title="@string/title_appearance_studio">
+            <intent
+                android:targetPackage="org.pocketworkstation.pckeyboard"
+                android:targetClass="org.pocketworkstation.pckeyboard.AppearanceStudioActivity" />
+        </Preference>
     </PreferenceCategory>
 
     <PreferenceCategory android:layout="@layout/preference_hk_category"

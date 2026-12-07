@@ -459,10 +459,11 @@
         <item>Вкл/Выкл варианты</item>
         <item>Голосовой ввод</item>
         <item>Сменить текущий режим</item>
+        <item>История буфера</item>
         <item>Увеличить высоту</item>
         <item>Уменьшить высоту</item>
         <item>Предыдущий язык</item>
--       <item>Следующий язык</item>
+        <item>Следующий язык</item>
     </string-array>
 
     <string name="title_popup_content">Всплывающая мини клавиатура</string>

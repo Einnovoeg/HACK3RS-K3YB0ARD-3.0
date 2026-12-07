@@ -167,7 +167,6 @@
             android:keyLabel="a"
             android:popupKeyboard="@xml/kbd_popup_template"
             android:popupCharacters="@string/alternates_for_a"
-            android:horizontalGap="4.54545454%p"
             android:keyEdgeFlags="left" />
         <Key
             android:keyLabel="s"
@@ -206,7 +205,7 @@
             android:keyIcon="@drawable/sym_keyboard_return"
             android:iconPreview="@drawable/sym_keyboard_feedback_return"
             android:isModifier="true"
-            android:keyWidth="13.6363636%p"
+            android:keyWidth="18.18181818%p"
             android:keyEdgeFlags="right" />
     </Row>
     <Row>
@@ -286,11 +285,10 @@
             android:keyWidth="8.29090909%p"
             android:isModifier="true" />
         <Key
-            android:codes="@integer/key_tab"
-            android:keyIcon="@drawable/sym_keyboard_tab"
-            android:iconPreview="@drawable/sym_keyboard_feedback_tab"
+            android:codes="@integer/key_settings"
+            android:keyIcon="@drawable/sym_keyboard_settings"
+            android:iconPreview="@drawable/sym_keyboard_feedback_settings"
             android:keyWidth="8.29090909%p"
-            android:popupKeyboard="@xml/popup_tab"
             android:isModifier="true" />
         <Key
             android:codes="@integer/key_space"

@@ -182,6 +182,12 @@ public final class DownloadedFonts {
             if (status < 200 || status >= 300) {
                 throw new IOException("Font server returned HTTP " + status);
             }
+            // Redirects are followed automatically; refuse one that drops the
+            // original HTTPS connection so a font is never fetched in clear text.
+            URL finalUrl = connection.getURL();
+            if (finalUrl == null || !"https".equalsIgnoreCase(finalUrl.getProtocol())) {
+                throw new IOException("Refusing a font download that left HTTPS");
+            }
             long total = 0;
             byte[] buffer = new byte[16 * 1024];
             try (InputStream in = connection.getInputStream();

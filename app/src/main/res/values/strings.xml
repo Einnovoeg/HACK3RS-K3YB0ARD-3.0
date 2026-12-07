@@ -19,7 +19,7 @@
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <!-- Title for Latin keyboard  -->
-    <string name="english_ime_name">HACK3RS K3YB0ARD 3.0.17</string>
+    <string name="english_ime_name">HACK3RS K3YB0ARD 3.0.0</string>
     <!-- Title for Latin keyboard settings activity / dialog -->
     <string name="english_ime_settings">Keyboard settings</string>
     <!-- Title for Latin keyboard input options dialog -->
@@ -425,9 +425,9 @@
     <string-array name="keyboard_layout_modes_values" translatable="false">
         <item>0</item>
         <item>6</item>
-        <item>5</item>
-        <item>4</item>
         <item>7</item>
+        <item>4</item>
+        <item>5</item>
         <item>1</item>
         <item>2</item>
         <item>3</item>
@@ -435,7 +435,7 @@
         <item>9</item>
         <item>10</item>
         <item>11</item>
-            <item>12</item>
+        <item>12</item>
         <item>13</item>
         <item>14</item>
         <item>15</item>
@@ -447,7 +447,6 @@
         <item>21</item>
         <item>22</item>
         <item>23</item>
-
         <item>24</item>
         <item>25</item>
         <item>26</item>
@@ -460,7 +459,7 @@
         <item>33</item>
         <item>34</item>
         <item>35</item>
-</string-array>
+    </string-array>
 
     <string name="subtype_mode_keyboard">keyboard</string>
     <string name="subtype_mode_voice">voice</string>
@@ -672,7 +671,7 @@
         <item>Increase height</item>
         <item>Decrease height</item>
         <item>Previous language</item>
--       <item>Next language</item>
+        <item>Next language</item>
         </string-array>
     <string-array name="swipe_action_values">
         <item>none</item>
@@ -686,7 +685,7 @@
         <item>height_up</item>
         <item>height_down</item>
         <item>lang_prev</item>
--       <item>lang_next</item>
+        <item>lang_next</item>
     </string-array>    
     <string name="default_swipe_up">extension</string>
     <string name="default_swipe_down">close</string>
@@ -844,6 +843,7 @@
     <string name="font_selected">Selected</string>
     <string name="font_applied">%1$s applied to the keyboard</string>
     <string name="font_remove">Remove</string>
+    <string name="action_remove">Remove</string>
     <string name="font_remove_title">Remove %1$s?</string>
     <string name="font_remove_message">The downloaded font will be deleted from this device. Your keys switch back to the default font if this one is in use.</string>
     <string name="font_removed">Font removed</string>
@@ -1090,6 +1090,7 @@
     <string name="snippet_add">Add snippet</string>
     <string name="snippet_empty">No snippets yet.</string>
     <string name="snippet_need_trigger">Enter a trigger first</string>
+    <string name="snippet_need_expansion">Enter the text the snippet should insert</string>
 
     <string name="title_one_handed">One-handed mode</string>
     <string name="title_one_handed_number_row">Number row in one-handed mode</string>
@@ -1139,6 +1140,7 @@
     <string name="macro_empty">No macros yet.</string>
     <string name="macro_empty_strip">No macros yet — add one in Settings → Macros.</string>
     <string name="macro_need_name">Give the macro a name first</string>
+    <string name="macro_need_steps">Add at least one step</string>
 
     <string name="title_speak_volume">Voice volume</string>
     <string name="summary_speak_volume">Loudness of the spoken keys, independent of the click</string>
@@ -1453,4 +1455,55 @@
     <string name="prefs_debug_mode" translatable="false">Debug Mode</string>
     <string name="prefs_enable_log">Enable user feedback</string>
     <string name="prefs_description_log">Help improve this input method editor by automatically sending usage statistics and crash reports to Google.</string>
+    <!-- Emoji picker -->
+    <string name="emoji_title">Emoji</string>
+    <string name="emoji_search_hint">Search emoji</string>
+    <string name="emoji_search_active">Type on the keyboard to search</string>
+    <string name="emoji_search_clear">Clear emoji search</string>
+    <string name="emoji_search_clear_label">Clear</string>
+    <string name="emoji_close">Close emoji picker</string>
+    <string name="emoji_category_recents">Recent</string>
+    <string name="emoji_category_favourites">Favourites</string>
+    <string name="emoji_category_smileys">Smileys and emotion</string>
+    <string name="emoji_category_people">People and body</string>
+    <string name="emoji_category_nature">Animals and nature</string>
+    <string name="emoji_category_food">Food and drink</string>
+    <string name="emoji_category_travel">Travel and places</string>
+    <string name="emoji_category_activities">Activities</string>
+    <string name="emoji_category_objects">Objects</string>
+    <string name="emoji_category_symbols">Symbols</string>
+    <string name="emoji_category_flags">Flags</string>
+    <string name="emoji_empty_recents">Emoji you use will appear here.</string>
+    <string name="emoji_empty_favourites">Long-press an emoji to add it to favourites.</string>
+    <string name="emoji_no_results">No emoji found.</string>
+    <string name="emoji_favourite_added">Added to favourites</string>
+    <string name="emoji_favourite_removed">Removed from favourites</string>
+    <string name="emoji_skin_tone">Skin tone</string>
+    <string name="emoji_skin_tone_default">Default skin tone</string>
+    <string name="emoji_skin_tone_number">Skin tone %1$d</string>
+    <!-- Appearance Studio -->
+    <string name="title_appearance_studio">Appearance Studio</string>
+    <string name="summary_appearance_studio">Photo backgrounds, generated palettes, favourites and Material You</string>
+    <string name="studio_preview_label">Preview</string>
+    <string name="studio_space_key">space</string>
+    <string name="studio_choose_photo">Choose photo…</string>
+    <string name="studio_dynamic">Use Material You colours</string>
+    <string name="studio_dynamic_unavailable">Material You colours need Android 12 or newer.</string>
+    <string name="studio_reset">Reset to the built-in theme</string>
+    <string name="studio_status_theme">Built-in theme active.</string>
+    <string name="studio_status_photo">Photo background and matching palette active.</string>
+    <string name="studio_status_dynamic">Material You palette active.</string>
+    <string name="studio_status_palette">Saved palette active.</string>
+    <string name="studio_save_favourite">Save palette to favourites</string>
+    <string name="studio_favourites_title">Favourite palettes</string>
+    <string name="studio_no_favourites">Generated palettes you save will appear here.</string>
+    <string name="studio_apply">Apply</string>
+    <string name="studio_delete">Delete</string>
+    <string name="studio_saved">Saved to favourites</string>
+    <string name="studio_favourite_needs_palette">Choose a photo or Material You first.</string>
+    <string name="studio_photo_failed">That photo could not be loaded.</string>
+    <string name="crop_title">Crop background</string>
+    <string name="crop_hint">Drag to position, pinch to zoom. The frame matches the keyboard shape.</string>
+    <string name="crop_save">Use photo</string>
+    <string name="crop_cancel">Cancel</string>
 </resources>

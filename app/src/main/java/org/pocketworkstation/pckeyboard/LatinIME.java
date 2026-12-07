@@ -301,6 +301,8 @@ public class LatinIME extends InputMethodService implements
     public static final int CUSTOM_ACTION_GAMEPAD = 4;
     private final StringBuilder mSpokenWord = new StringBuilder();
     private ClipboardManager mClipboard;
+    /** Longest clip worth keeping in the on-device history list. */
+    private static final int MAX_HISTORY_CLIP_CHARS = 20000;
     private ClipboardManager.OnPrimaryClipChangedListener mClipListener;
     private TextToSpeech mTts;
     private boolean mTtsReady;
@@ -398,6 +400,7 @@ public class LatinIME extends InputMethodService implements
     @Override
     public void onCreate() {
         Log.i("PCKeyboard", "onCreate(), os.version=" + System.getProperty("os.version"));
+        KeyboardDefaults.applyOnce(this);
         KeyboardSwitcher.init(this);
         super.onCreate();
         sInstance = this;
@@ -432,7 +435,7 @@ public class LatinIME extends InputMethodService implements
                 res.getBoolean(R.bool.default_suggestions_in_landscape));
         mHeightPortrait = getHeight(prefs, PREF_HEIGHT_PORTRAIT, res.getString(R.string.default_height_portrait));
         mHeightLandscape = getHeight(prefs, PREF_HEIGHT_LANDSCAPE, res.getString(R.string.default_height_landscape));
-        LatinIME.sKeyboardSettings.hintMode = Integer.parseInt(prefs.getString(PREF_HINT_MODE, res.getString(R.string.default_hint_mode)));
+        LatinIME.sKeyboardSettings.hintMode = getPrefInt(prefs, PREF_HINT_MODE, res.getString(R.string.default_hint_mode));
         LatinIME.sKeyboardSettings.longpressTimeout = getPrefInt(prefs, PREF_LONGPRESS_TIMEOUT, res.getString(R.string.default_long_press_duration));
         LatinIME.sKeyboardSettings.renderMode = getPrefInt(prefs, PREF_RENDER_MODE, res.getString(R.string.default_render_mode));
         mSwipeUpAction = prefs.getString(PREF_SWIPE_UP, res.getString(R.string.default_swipe_up));
@@ -1247,6 +1250,25 @@ public class LatinIME extends InputMethodService implements
         }
     }
 
+    /**
+     * The candidates frame is nested inside the framework's fullscreen/extract
+     * area on recent Android releases. That area is left INVISIBLE after the
+     * first show, so the strip is measured and drawn but never reaches the
+     * screen. Re-running the framework's extract frame pass fixes it. Skipped
+     * in fullscreen mode, where that area has its own visibility rules.
+     */
+    private void ensureCandidatesAreaVisible() {
+        if (mCandidateViewContainer == null || isFullscreenMode()
+                || mCandidateViewContainer.isShown()) {
+            return;
+        }
+        // Re-run the framework's extract/candidates frame visibility pass. It
+        // is what leaves the candidates area INVISIBLE after the first show,
+        // and the two calls leave the extract view hidden in both cases.
+        setExtractViewShown(true);
+        setExtractViewShown(false);
+    }
+
     private void setCandidatesViewShownInternal(boolean shown,
             boolean needsInputViewShown) {
 //        Log.i(TAG, "setCandidatesViewShownInternal(" + shown + ", " + needsInputViewShown +
@@ -1275,6 +1297,9 @@ public class LatinIME extends InputMethodService implements
             }
         }
         super.setCandidatesViewShown(visible);
+        if (visible) {
+            ensureCandidatesAreaVisible();
+        }
     }
 
     @Override
@@ -2096,6 +2121,11 @@ public class LatinIME extends InputMethodService implements
                 mKeyboardSwitcher.onKey(Keyboard.KEYCODE_MODE_CHANGE);
                 return;
             }
+        }
+        // While the emoji picker's search is active, printable keys filter the
+        // catalogue instead of reaching the editor.
+        if (EmojiPanel.handleSearchKey(primaryCode)) {
+            return;
         }
         mSpeakKeys = PreferenceManager.getDefaultSharedPreferences(this)
                 .getBoolean("pref_speak_keys", false);
@@ -3232,8 +3262,8 @@ public class LatinIME extends InputMethodService implements
                     PREF_HEIGHT_LANDSCAPE, res.getString(R.string.default_height_landscape));
             needReload = true;
         } else if (PREF_HINT_MODE.equals(key)) {
-            LatinIME.sKeyboardSettings.hintMode = Integer.parseInt(sharedPreferences.getString(PREF_HINT_MODE,
-                    res.getString(R.string.default_hint_mode)));
+            LatinIME.sKeyboardSettings.hintMode = getPrefInt(sharedPreferences, PREF_HINT_MODE,
+                    res.getString(R.string.default_hint_mode));
             needReload = true;
         } else if (PREF_LONGPRESS_TIMEOUT.equals(key)) {
                LatinIME.sKeyboardSettings.longpressTimeout = getPrefInt(sharedPreferences, PREF_LONGPRESS_TIMEOUT,
@@ -3541,10 +3571,22 @@ public class LatinIME extends InputMethodService implements
         if (mClipboard == null || !mClipboard.hasPrimaryClip()) return;
         ClipData clip = mClipboard.getPrimaryClip();
         if (clip == null || clip.getItemCount() == 0) return;
-        CharSequence text = clip.getItemAt(0).coerceToText(this);
-        if (text != null && text.length() > 0) {
-            ClipboardHistory.add(this, text.toString());
+        android.content.ClipDescription description = clip.getDescription();
+        if (description != null && description.getExtras() != null
+                && description.getExtras().getBoolean(
+                        android.content.ClipDescription.EXTRA_IS_SENSITIVE, false)) {
+            // Password managers and other apps mark secret clips. Never keep
+            // those in the on-device history, even though the user can clear it.
+            return;
         }
+        CharSequence text = clip.getItemAt(0).coerceToText(this);
+        if (text == null || text.length() == 0) return;
+        if (text.length() > MAX_HISTORY_CLIP_CHARS) {
+            // A multi-megabyte clip would bloat the preference file on every
+            // copy and cannot be shown usefully in a history list.
+            return;
+        }
+        ClipboardHistory.add(this, text.toString());
     }
 
     /** Plays a macro: literal text is committed, {keys} are sent as key events. */
@@ -3624,10 +3666,24 @@ public class LatinIME extends InputMethodService implements
         } catch (RuntimeException ignored) {
         }
         view.applyBackgroundEffect(effectSpeed, effectIntensity);
-        int backgroundIndex = BackgroundImages.selected(this);
-        int backgroundRes = BackgroundImages.drawableFor(backgroundIndex);
-        view.applyBackgroundImage(backgroundRes == 0 ? null
-                : getResources().getDrawable(backgroundRes, getTheme()));
+        AppearanceStudio.Palette studio = AppearanceStudio.activePalette(this);
+        if (studio != null) {
+            view.applyStudioPalette(studio.panel, studio.key, studio.pressed,
+                    studio.text, studio.hint, studio.accent,
+                    AppearanceStudio.photoPath(this));
+        } else {
+            int backgroundIndex = BackgroundImages.selected(this);
+            int backgroundRes = BackgroundImages.drawableFor(backgroundIndex);
+            view.applyBackgroundImage(backgroundRes == 0 ? null
+                    : getResources().getDrawable(backgroundRes, getTheme()));
+        }
+    }
+
+    /** Rebuilds the visible keyboard after an Appearance Studio change. */
+    static void refreshAppearance() {
+        LatinIME ime = sInstance;
+        if (ime == null || ime.mKeyboardSwitcher == null) return;
+        ime.mKeyboardSwitcher.recreateInputView();
     }
 
     private void initTts() {

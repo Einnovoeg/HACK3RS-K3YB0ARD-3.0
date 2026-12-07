@@ -32,6 +32,20 @@
 #define DICTIONARY_HEADER_SIZE 2
 #define NOT_VALID_WORD -99
 
+// Fuzzy ranking. Every correctly typed letter multiplies the score, so a longer
+// word that happens to contain the typed letters in order could otherwise beat
+// a one-letter misspelling of a very common word ("hadn" over "and" for "adn").
+// A real edit divides the score and a swapped pair is worth the two letters it
+// recovers, so at equal matched-letter counts the transposition ranks first.
+// The starting unit is one divisor, so a single edit can never truncate a
+// candidate to zero. Scores multiply per matched letter, so both passes clamp
+// to keep a long input from overflowing the accumulator.
+static const int SCORE_CAP = 1 << 16;
+
+static inline int clampScore(int score) {
+    return score > SCORE_CAP ? SCORE_CAP : score;
+}
+
 namespace latinime {
 
 Dictionary::Dictionary(void *dict, int typedLetterMultiplier, int fullWordMultiplier, int size)
@@ -39,6 +53,11 @@ Dictionary::Dictionary(void *dict, int typedLetterMultiplier, int fullWordMultip
     mDict = (unsigned char*) dict;
     mTypedLetterMultiplier = typedLetterMultiplier;
     mFullWordMultiplier = fullWordMultiplier;
+    // Derived from the typed-letter multiplier, so tuning the Java constant
+    // keeps the fuzzy ranking: a swap is worth two matches, an edit costs one.
+    const int multiplier = typedLetterMultiplier > 1 ? typedLetterMultiplier : 2;
+    mFuzzyEditDivisor = multiplier;
+    mFuzzyTranspositionWeight = multiplier * multiplier;
     mDictSize = size;
     getVersionNumber();
 }
@@ -64,15 +83,21 @@ int Dictionary::getSuggestions(int *codes, int codesSize, unsigned short *outWor
     mNextLettersFrequencies = nextLetters;
     mNextLettersSize = nextLettersSize;
 
-    if (checkIfDictVersionIsLatest()) {
-        getWordsRec(DICTIONARY_HEADER_SIZE, 0, mInputLength * 3, false, 1, 0, 0);
-    } else {
-        getWordsRec(0, 0, mInputLength * 3, false, 1, 0, 0);
-    }
+    const int root = checkIfDictVersionIsLatest() ? DICTIONARY_HEADER_SIZE : 0;
+    getWordsRec(root, 0, mInputLength * 3, false, 1, 0, 0);
 
     // Get the word count
     suggWords = 0;
     while (suggWords < mMaxWords && mFrequencies[suggWords] > 0) suggWords++;
+
+    // Nothing starts with what was typed, so this is a misspelling rather than
+    // an unfinished word: look for a word one edit away, which covers a missing,
+    // extra or wrong letter and two swapped letters ("teh", "adn", "recieve").
+    // Words that do carry the typed prefix stay on the completion path above.
+    if (suggWords == 0 && mSkipPos < 0 && mInputLength >= 3) {
+        getFuzzyWordsRec(root, 0, 0, false, mFuzzyEditDivisor);
+        while (suggWords < mMaxWords && mFrequencies[suggWords] > 0) suggWords++;
+    }
     if (DEBUG_DICT) LOGI("Returning %d words", suggWords);
 
     if (DEBUG_DICT) {
@@ -295,6 +320,7 @@ Dictionary::getWordsRec(int pos, int depth, int maxDepth, bool completion, int s
     if (diffs > mMaxEditDistance) {
         return;
     }
+    snr = clampScore(snr);
     int count = getCount(&pos);
     int *currentChars = NULL;
     if (mInputLength <= inputIndex) {
@@ -351,16 +377,115 @@ Dictionary::getWordsRec(int pos, int depth, int maxDepth, bool completion, int s
                         }
                         if (childrenAddress != 0) {
                             getWordsRec(childrenAddress, depth + 1,
-                                    maxDepth, true, snr * addedWeight, inputIndex + 1,
-                                    diffs + (j > 0));
+                                    maxDepth, true, clampScore(snr * addedWeight),
+                                    inputIndex + 1, diffs + (j > 0));
                         }
                     } else if (childrenAddress != 0) {
                         getWordsRec(childrenAddress, depth + 1, maxDepth,
-                                false, snr * addedWeight, inputIndex + 1, diffs + (j > 0));
+                                false, clampScore(snr * addedWeight), inputIndex + 1,
+                                diffs + (j > 0));
                     }
                 }
                 j++;
                 if (mSkipPos >= 0) break;
+            }
+        }
+    }
+}
+
+void
+Dictionary::getFuzzyWordsRec(int pos, int depth, int inputIndex, bool edited, int snr)
+{
+    // One extra dictionary character may be inserted, so the word can be one
+    // longer than what was typed.
+    if (depth > mInputLength + 1) {
+        return;
+    }
+    snr = clampScore(snr);
+
+    // A typed character this dictionary word does not have (typed "hhello").
+    if (!edited && inputIndex < mInputLength) {
+        getFuzzyWordsRec(pos, depth, inputIndex + 1, true,
+                snr / mFuzzyEditDivisor);
+    }
+
+    // Completions belong to the exact pass, which has already run.
+    if (inputIndex >= mInputLength) {
+        return;
+    }
+
+    const unsigned short typed = mInputCodes[inputIndex * mMaxAlternatives];
+    int count = getCount(&pos);
+    for (int i = 0; i < count; i++) {
+        unsigned short c = getChar(&pos);
+        bool terminal = getTerminal(&pos);
+        int childrenAddress = getAddress(&pos);
+        int freq = 1;
+        if (terminal) freq = getFreq(&pos);
+
+        int weight = 0;
+        for (int j = 0; j < mMaxAlternatives; j++) {
+            unsigned short alt = mInputCodes[inputIndex * mMaxAlternatives + j];
+            if (alt == 0) break;
+            if (alt == c || toLowerCase(alt) == toLowerCase(c)) {
+                weight = (j == 0) ? mTypedLetterMultiplier : 1;
+                break;
+            }
+        }
+        mWord[depth] = c;
+
+        if (weight > 0) {
+            // The characters match; carry on without spending the edit.
+            if (inputIndex + 1 == mInputLength && terminal) {
+                addWord(mWord, depth + 1, freq * snr * weight);
+            }
+            if (childrenAddress != 0) {
+                getFuzzyWordsRec(childrenAddress, depth + 1, inputIndex + 1, edited,
+                        clampScore(snr * weight));
+            }
+            continue;
+        }
+
+        if (edited) continue;
+
+        // The dictionary word has an extra character here ("helo" -> "hello").
+        if (childrenAddress != 0) {
+            getFuzzyWordsRec(childrenAddress, depth + 1, inputIndex, true,
+                    snr / mFuzzyEditDivisor);
+        }
+
+        // A wrong character ("hallo" -> "hello").
+        if (inputIndex + 1 == mInputLength && terminal) {
+            addWord(mWord, depth + 1, freq * (snr / mFuzzyEditDivisor));
+        }
+        if (childrenAddress != 0) {
+            getFuzzyWordsRec(childrenAddress, depth + 1, inputIndex + 1, true,
+                    snr / mFuzzyEditDivisor);
+        }
+
+        // Two adjacent letters swapped ("teh" -> "the").
+        if (inputIndex + 1 < mInputLength && childrenAddress != 0) {
+            const unsigned short nextTyped =
+                    mInputCodes[(inputIndex + 1) * mMaxAlternatives];
+            if (nextTyped != c && toLowerCase(nextTyped) != toLowerCase(c)) continue;
+            int grandPos = childrenAddress;
+            int grandCount = getCount(&grandPos);
+            for (int g = 0; g < grandCount; g++) {
+                unsigned short d = getChar(&grandPos);
+                bool dTerminal = getTerminal(&grandPos);
+                int dAddress = getAddress(&grandPos);
+                int dFreq = 1;
+                if (dTerminal) dFreq = getFreq(&grandPos);
+                if (d != typed && toLowerCase(d) != toLowerCase(typed)) continue;
+                mWord[depth + 1] = d;
+                if (inputIndex + 2 == mInputLength && dTerminal) {
+                    addWord(mWord, depth + 2,
+                            dFreq * snr * mFuzzyTranspositionWeight);
+                }
+                if (dAddress != 0) {
+                    getFuzzyWordsRec(dAddress, depth + 2, inputIndex + 2, true,
+                            clampScore(snr * mFuzzyTranspositionWeight));
+                }
             }
         }
     }

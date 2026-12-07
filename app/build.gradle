@@ -2,17 +2,29 @@ plugins {
     id 'com.android.application'
 }
 
+// Robolectric downloads its Android runtime jar at test time. Keep that cache
+// in the project instead of a possibly space-constrained ~/.m2.
+def robolectricRepo = new File(rootDir, '.robolectric-m2')
+
 android {
     namespace 'org.pocketworkstation.pckeyboard'
     compileSdk 37
     ndkVersion '28.2.13676358'
 
+    // Instrumented tests target debug by default; pass -PtestBuildType=qa to
+    // build them for the side-by-side benchmark package instead.
+    if (project.hasProperty('testBuildType')) {
+        testBuildType project.property('testBuildType').toString()
+    }
+
     defaultConfig {
         applicationId 'org.pocketworkstation.pckeyboard'
         minSdk 27
         targetSdk 37
-        versionCode 3000017
-        versionName '3.0.17'
+        versionCode 3000018
+        versionName '3.0.0'
+        // Local-only benchmark/provider harness; not part of the shipped APK.
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
 
         externalNativeBuild {
             cmake {
@@ -29,6 +41,16 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        // Side-by-side benchmark build. The .qa suffix keeps on-device
+        // measurements from touching the installed release package or its data.
+        qa {
+            initWith debug
+            applicationIdSuffix '.qa'
+            versionNameSuffix '-qa'
+            ndk {
+                abiFilters 'arm64-v8a'
+            }
         }
     }
 
@@ -49,8 +71,18 @@ android {
         checkReleaseBuilds false
     }
 
-    // The public source tree intentionally contains no test source or test-only
-    // jars. See DEPENDENCIES.md for the runtime and build requirements.
+    testOptions {
+        unitTests {
+            // Robolectric needs the merged resources and manifest.
+            includeAndroidResources = true
+            all {
+                systemProperty 'maven.repo.local', robolectricRepo.absolutePath
+            }
+        }
+    }
+
+    // Test sources stay local-only (app/src/test is ignored by git); the test
+    // dependencies below let `:app:testDebugUnitTest` run on a clean checkout.
 }
 
 dependencies {
@@ -60,6 +92,11 @@ dependencies {
     implementation 'androidx.core:core:1.15.0'
     implementation 'androidx.preference:preference:1.2.1'
     implementation 'com.google.android.material:material:1.14.0'
+
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.18'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
 }
 
 // The incremental resource merger can keep a values.xml that is missing the

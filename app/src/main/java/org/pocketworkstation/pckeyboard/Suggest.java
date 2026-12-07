@@ -65,8 +65,6 @@ public class Suggest implements Dictionary.WordCallback {
     // If you add a type of dictionary, increment DIC_TYPE_LAST_ID
     public static final int DIC_TYPE_LAST_ID = 4;
 
-    static final int LARGE_DICTIONARY_THRESHOLD = 200 * 1000;
-
     private BinaryDictionary mMainDict;
 
     private Dictionary mUserDictionary;
@@ -143,7 +141,8 @@ public class Suggest implements Dictionary.WordCallback {
     }
 
     public boolean hasMainDictionary() {
-        return mMainDict.getSize() > LARGE_DICTIONARY_THRESHOLD;
+        // The bundled trie is hundreds of kilobytes; the placeholder stub is 34 bytes.
+        return mMainDict.getSize() > 4 * 1024;
     }
 
     public int getApproxMaxWordLength() {

@@ -6,4 +6,6 @@
     <exclude domain="sharedpref" path="hk_snippets.xml" />
     <exclude domain="sharedpref" path="hk_macros.xml" />
     <exclude domain="sharedpref" path="hk_context.xml" />
+    <!-- The Appearance Studio photo stays on this device. -->
+    <exclude domain="sharedpref" path="hk_appearance.xml" />
 </full-backup-content>

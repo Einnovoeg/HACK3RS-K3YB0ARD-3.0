@@ -2,7 +2,9 @@ package org.pocketworkstation.pckeyboard;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.content.res.Resources;
+import android.preference.PreferenceManager;
 import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
@@ -97,18 +99,37 @@ public class KeyboardPreview extends FrameLayout {
         mInner.applyBackgroundEffect(
                 prefFloat("pref_key_effect_speed", 1f),
                 prefFloat("pref_key_effect_intensity", 85f) / 100f);
-        int bg = BackgroundImages.selected(context);
-        if (bg > 0) {
-            Drawable art = context.getDrawable(BackgroundImages.DRAWABLES[bg]);
-            mInner.applyBackgroundImage(art);
+        AppearanceStudio.Palette studio = AppearanceStudio.activePalette(context);
+        if (studio != null) {
+            mInner.applyStudioPalette(studio.panel, studio.key, studio.pressed,
+                    studio.text, studio.hint, studio.accent,
+                    AppearanceStudio.photoPath(context));
+        } else {
+            int bg = BackgroundImages.selected(context);
+            if (bg > 0) {
+                Drawable art = context.getDrawable(BackgroundImages.DRAWABLES[bg]);
+                mInner.applyBackgroundImage(art);
+            }
         }
         try {
             float heightPct = LatinIME.sKeyboardSettings.keyboardHeightPercent;
             if (heightPct <= 0f) heightPct = 40f;
-            // Same source as the live keyboard, so the preview always shows the
-            // layout (QWERTY/AZERTY/Dvorak) the keyboard will actually type.
+            // Same source as the live keyboard, so the preview shows the
+            // portrait/landscape mode and the QWERTY/AZERTY/Dvorak layout that
+            // the keyboard will actually type.
+            final boolean portrait = context.getResources().getConfiguration().orientation
+                    != Configuration.ORIENTATION_LANDSCAPE;
+            int mode = 0;
+            try {
+                mode = Integer.parseInt(PreferenceManager
+                        .getDefaultSharedPreferences(context).getString(portrait
+                                ? "pref_keyboard_mode_portrait"
+                                : "pref_keyboard_mode_landscape", "1"));
+            } catch (RuntimeException ignored) {
+                mode = 0;
+            }
             LatinKeyboard keyboard = new LatinKeyboard(context,
-                    KeyboardSwitcher.fullLayoutXml(), 0, heightPct);
+                    KeyboardSwitcher.letterLayoutXml(mode), 0, heightPct);
             mInner.setKeyboard(keyboard);
         } catch (RuntimeException ignored) {
             // A malformed custom layout must never take the settings screen down.

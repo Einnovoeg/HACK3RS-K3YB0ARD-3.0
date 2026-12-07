@@ -6,6 +6,7 @@
         <exclude domain="sharedpref" path="hk_snippets.xml" />
         <exclude domain="sharedpref" path="hk_macros.xml" />
         <exclude domain="sharedpref" path="hk_context.xml" />
+        <exclude domain="sharedpref" path="hk_appearance.xml" />
     </cloud-backup>
     <device-transfer>
         <include domain="sharedpref" path="." />
@@ -13,5 +14,6 @@
         <exclude domain="sharedpref" path="hk_snippets.xml" />
         <exclude domain="sharedpref" path="hk_macros.xml" />
         <exclude domain="sharedpref" path="hk_context.xml" />
+        <exclude domain="sharedpref" path="hk_appearance.xml" />
     </device-transfer>
 </data-extraction-rules>

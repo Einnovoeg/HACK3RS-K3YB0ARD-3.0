@@ -2,7 +2,7 @@
 
 Open the keyboard's settings from the gear key next to the space bar, from the
 keyboard notification, or from **Settings → System → Languages & input →
-On-screen keyboard → HACK3RS K3YB0ARD 3.0.17**.
+On-screen keyboard → HACK3RS K3YB0ARD 3.0.0**.
 
 The main screen is a searchable hub. **Search settings** finds any option by name or
 keyword (`oled`, `dvorak`, `orchid`, `tidal`, `font`, `mute`, `haptic`, `gamepad`) and
@@ -13,7 +13,7 @@ live miniature of the real keyboard.
 
 | Screen | What lives there |
 | --- | --- |
-| Theme & background | Themes, background art, background animations with speed and intensity, dimming, key-press accents and RGB lighting. |
+| Theme & background | Themes, Appearance Studio photo palettes, background art, background animations with speed and intensity, dimming, key-press accents and RGB lighting. |
 | Layout & sizing | Portrait/landscape keyboard mode and height, QWERTY/AZERTY/Dvorak, one-handed mode, label/suggestion scaling, fifth-row height, settings and voice keys. |
 | Keys & remapping | Per-layer key remapping, key glyph/style/colour/font, the downloadable font library, bold and tracking, hints, radius, opacity, shadow and shadow softness, key behaviour and long-press controls. |
 | Typing & prediction | Input languages, suggestions, autocorrect strength, recorrection, terminal-safe typing and speech. |
@@ -35,6 +35,22 @@ sandstone, midnight, aurora, cyberpunk, paper and carbon, the 3.0 palettes Lagoo
 Ember, Cobalt, Blossom, Glacier and Obsidian, and the additional palettes **Orchid,
 Reef, Crimson, Arctic, Graphite and Solar**. Each palette includes matching key
 states, borders, hints, panel colours and a preview background.
+
+### Appearance Studio
+
+**Appearance Studio** turns one of your own photos into a keyboard theme. Choose a
+photo, drag/pinch inside the crop frame (which matches the keyboard's aspect), and
+the studio extracts a six-colour palette: panel, keys, pressed keys, labels, hints
+and accent. The cropped photo and palette are applied together; the photo is copied
+into the app's private files directory and never uploaded. **Save palette to
+favourites** keeps the generated colours for later, and the favourite list can
+re-apply or delete them.
+
+**Use Material You colours** builds the same six-colour palette from the Android 12+
+system colours instead, following the system light/dark setting. **Reset to the
+built-in theme** returns to the 36 themes without deleting your favourites. Choosing
+a bundled background image also leaves the studio mode, so the two pickers never
+fight over the backdrop.
 
 ### Background image
 

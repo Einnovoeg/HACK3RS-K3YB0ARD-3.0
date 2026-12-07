@@ -78,10 +78,57 @@ public final class AppThemeRules {
         return list;
     }
 
-    /** Packages currently targeted, for display. */
+    /**
+     * Theme ids in the order the picker shows them. The string array stores the
+     * labels and the value array stores the ids the keyboard uses; those ids are
+     * deliberately not the array positions (see prefs_view.xml), so a picker
+     * position must be translated before it is stored.
+     */
+    public static int[] themeValues(Context context) {
+        String[] raw = context.getResources()
+                .getStringArray(R.array.keyboard_layout_modes_values);
+        int[] values = new int[raw.length];
+        for (int i = 0; i < raw.length; i++) {
+            try {
+                values[i] = Integer.parseInt(raw[i].trim());
+            } catch (RuntimeException e) {
+                values[i] = 0;
+            }
+        }
+        return values;
+    }
+
+    public static String[] themeLabels(Context context) {
+        return context.getResources().getStringArray(R.array.keyboard_layout_modes);
+    }
+
+    /** Picker position -> theme id understood by KeyboardSwitcher.setLayout(). */
+    public static int themeAt(Context context, int position) {
+        return themeAt(themeValues(context), position);
+    }
+
+    /** Theme id -> picker position, or -1 when the id is not in the list. */
+    public static int positionOf(Context context, int theme) {
+        return positionOf(themeValues(context), theme);
+    }
+
+    /** Pure mapping, kept separate so it can be tested without resources. */
+    static int themeAt(int[] values, int position) {
+        return position >= 0 && position < values.length ? values[position] : 0;
+    }
+
+    static int positionOf(int[] values, int theme) {
+        for (int i = 0; i < values.length; i++) {
+            if (values[i] == theme) return i;
+        }
+        return -1;
+    }
+
+    /** Human-readable theme name for a stored theme id. */
     public static String describe(Context context, int theme) {
-        String[] labels = context.getResources().getStringArray(R.array.keyboard_layout_modes);
-        return theme >= 0 && theme < labels.length ? labels[theme] : Integer.toString(theme);
+        int position = positionOf(context, theme);
+        if (position >= 0) return themeLabels(context)[position];
+        return Integer.toString(theme);
     }
 
     static JSONArray emptyArray() {

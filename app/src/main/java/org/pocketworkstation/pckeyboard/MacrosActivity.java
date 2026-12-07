@@ -37,7 +37,12 @@ public class MacrosActivity extends AppCompatActivity {
                 Toast.makeText(this, R.string.macro_need_name, Toast.LENGTH_SHORT).show();
                 return;
             }
-            MacroStore.put(this, name, mSteps.getText().toString());
+            String steps = mSteps.getText().toString();
+            if (steps.trim().isEmpty()) {
+                Toast.makeText(this, R.string.macro_need_steps, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            MacroStore.put(this, name, steps);
             mName.setText("");
             mSteps.setText("");
             render();
@@ -70,7 +75,7 @@ public class MacrosActivity extends AppCompatActivity {
                     LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
             Button remove = new Button(this, null, android.R.attr.borderlessButtonStyle);
-            remove.setText(android.R.string.cancel);
+            remove.setText(R.string.action_remove);
             remove.setAllCaps(false);
             remove.setOnClickListener(v -> {
                 MacroStore.remove(this, macro.name);

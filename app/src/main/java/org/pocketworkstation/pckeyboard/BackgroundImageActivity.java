@@ -52,8 +52,9 @@ public class BackgroundImageActivity extends AppCompatActivity {
                 none.setText(R.string.background_none);
                 none.setGravity(Gravity.CENTER);
                 none.setTextColor(0xFFEDEDED);
-                none.setBackgroundResource(R.drawable.bg_none_tile);
-                if (selected == 0) none.setAlpha(1f);
+                // "None" has its own tile art, so show the selected frame instead.
+                none.setBackgroundResource(selected == 0
+                        ? R.drawable.bg_tile_selected : R.drawable.bg_none_tile);
                 none.setOnClickListener(v -> choose(0));
                 grid.addView(none, params);
                 continue;
@@ -91,7 +92,10 @@ public class BackgroundImageActivity extends AppCompatActivity {
     }
 
     private void choose(int index) {
+        // Picking bundled art leaves any Appearance Studio photo/palette behind.
+        AppearanceStudio.reset(this);
         BackgroundImages.select(this, index);
+        LatinIME.refreshAppearance();
         Toast.makeText(this, R.string.background_image_saved, Toast.LENGTH_SHORT).show();
         finish();
     }
