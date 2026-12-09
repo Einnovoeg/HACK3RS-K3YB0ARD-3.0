@@ -271,10 +271,14 @@ Third-party components remain under their own licences.
 
 ## Contributors
 
+GitHub hides the contributor list on a fork's front page, so the names are also
+kept in **[CONTRIBUTORS.md](CONTRIBUTORS.md)**. In short:
+
 - **Klaus Weidner** — original author of Hacker's Keyboard, and author of most of
   the code this fork builds on: <https://github.com/klausw/hackerskeyboard>.
 - **The Android Open Source Project and its contributors** — the Gingerbread
-  keyboard and LatinIME that Hacker's Keyboard descends from.
+  keyboard and LatinIME that Hacker's Keyboard descends from. The AOSP authors are
+  named in [CONTRIBUTORS.md](CONTRIBUTORS.md).
 - **Everyone in the upstream contributor graph**:
   <https://github.com/klausw/hackerskeyboard/graphs/contributors>.
 - **This fork's maintainer and contributors** — see the commit history and
