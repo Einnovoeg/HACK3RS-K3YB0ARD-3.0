@@ -1464,10 +1464,22 @@ public class Keyboard {
      * after any scale or fit change. No caller computes its own value.
      * Keys are not all the same, so use the middle size as the average.
      */
+    /**
+     * Returns the squared near-miss radius, in pixels.
+     * ProximityKeyDetector reads this value for every tap, so it is
+     * the single source of truth for near-miss distance. The base
+     * KeyDetector holds no copy of its own.
+     */
     public int getProximityThresholdSquare() {
         return mProximityThreshold;
     }
 
+    /**
+     * Recomputes the near-miss radius from the current key sizes.
+     * Called after construction and after every operation that moves
+     * or resizes keys (width reset, horizontal scale, row removal),
+     * so the radius always reflects the keys as drawn.
+     */
     private void updateProximityThreshold() {
         if (mKeys == null || mKeys.isEmpty()) {
             mProximityThreshold = 0;

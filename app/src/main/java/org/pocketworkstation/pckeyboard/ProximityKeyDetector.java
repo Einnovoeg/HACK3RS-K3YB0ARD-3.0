@@ -20,6 +20,20 @@ import org.pocketworkstation.pckeyboard.Keyboard.Key;
 
 import java.util.Arrays;
 
+/**
+ * Finds the key under a tap, with near-miss help.
+ *
+ * A touch point may land in a gap, between two keys, or on the wrong key
+ * when a finger slips. This detector first looks for a key that truly
+ * contains the point. If none does, it falls back to the closest key
+ * inside a small radius (the proximity threshold). That radius is owned
+ * by Keyboard and is recomputed whenever key sizes change, so the
+ * near-miss area always matches the current key geometry.
+ *
+ * The detector also builds the list of nearby codes, in nearest-first
+ * order, which the IME uses for automatic correction. Only printable
+ * keys (code &gt; 32) take part, so modifiers never win a correction.
+ */
 class ProximityKeyDetector extends KeyDetector {
     private static final int MAX_NEARBY_KEYS = 12;
 
@@ -79,6 +93,9 @@ class ProximityKeyDetector extends KeyDetector {
                 }
             }
         }
+        // If no key truly contains the point, fall back to the closest
+        // nearby key. NOT_A_KEY after this means the touch is far from
+        // every key and must be ignored.
         if (primaryIndex == LatinKeyboardBaseView.NOT_A_KEY) {
             primaryIndex = closestKey;
         }

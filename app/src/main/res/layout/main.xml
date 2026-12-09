@@ -96,6 +96,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/main_setup_btn_configure_imes"
+                        android:tooltipText="@string/tip_main_enable_ime"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
@@ -103,6 +104,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/main_setup_btn_set_ime"
+                        android:tooltipText="@string/tip_main_set_ime"
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -120,6 +122,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/main_setup_btn_settings"
+                        android:tooltipText="@string/tip_main_settings"
                 style="@style/Widget.Material3.Button.TonalButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -128,6 +131,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/main_setup_btn_input_lang"
+                        android:tooltipText="@string/tip_main_input_lang"
                 style="@style/Widget.Material3.Button.TonalButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -192,6 +196,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/main_setup_btn_get_dicts"
+                        android:tooltipText="@string/tip_main_get_dicts"
                 style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

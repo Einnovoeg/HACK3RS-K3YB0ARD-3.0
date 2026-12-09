@@ -868,17 +868,27 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
     }
 
     /**
-     * Attaches a keyboard to this view. The keyboard can be switched at any time and the
-     * view will re-layout itself to accommodate the keyboard.
-     * @see Keyboard
-     * @see #getKeyboard()
-     * @param keyboard the keyboard to display in this view
+     * Switches preview mode on or off. Preview mode is used by the
+     * settings screen: the inner keyboard is laid out at full width
+     * and scaled down by the view transform, so no width fit runs here.
+     *
+     * @param preview true while this view backs the settings preview
      */
     public void setPreviewMode(boolean preview) {
         mPreviewMode = preview;
         invalidateAllKeys();
     }
 
+    /**
+     * Attaches a keyboard to this view. The keyboard can be switched at
+     * any time and the view will re-layout itself to accommodate it.
+     * Fit-to-width does not run here; onSizeChanged owns it and runs
+     * before the next draw.
+     *
+     * @param keyboard the keyboard to display in this view
+     * @see Keyboard
+     * @see #getKeyboard()
+     */
     public void setKeyboard(Keyboard keyboard) {
         if (mKeyboard != null) {
             dismissKeyPreview();
@@ -933,13 +943,20 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
 
     /**
      * Re-points the tap check at the current keys and padding.
-     * Keys are drawn at key.x + paddingLeft and key.y + paddingTop
-     * (see onBufferDraw). A tap arrives with view coordinates.
-     * So the tap check must subtract the same padding.
-     * Zero here made every tap land shifted by the padding.
-     * The letter left of the intended one won (E -> D).
-     * Callers must move the keys first (setKeyboard, resetToWidth,
-     * setHorizontalScale), then call this.
+     *
+     * <p>Hit-testing invariant: keys are drawn at
+     * {@code key.x + paddingLeft, key.y + paddingTop} (see onBufferDraw),
+     * while a tap arrives in view coordinates. The key detector must
+     * therefore work with offsets {@code -paddingLeft, -paddingTop} so
+     * that a tap on the drawn centre of a key hits that same key.</p>
+     *
+     * <p>An offset of zero here shifted every hit by the padding, so the
+     * letter left of the intended one won (for example E -&gt; D). Width
+     * fits, horizontal scaling, padding changes and one-handed mode all
+     * move the drawn keys, so every one of them must end with a call to
+     * this method after the keys have moved. Callers must move the keys
+     * first (setKeyboard, resetToWidth, setHorizontalScale), then call
+     * this method exactly once per geometry change.</p>
      */
     private void refreshKeyDetector() {
         if (mKeyboard == null) return;

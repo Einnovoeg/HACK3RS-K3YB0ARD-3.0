@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <!--
 /*
 **
@@ -779,6 +779,16 @@
     <string name="main_status_selected">Selected as the current keyboard</string>
     <string name="main_status_not_selected">Not the current keyboard</string>
     <string name="main_setup_enable_ime">Enable in settings</string>
+    <!-- Hover tips. Shown when a pointer hovers a control (mouse, stylus, or
+         long-press hint on some devices). Keep each tip short and plain. -->
+    <string name="tip_main_enable_ime">Open Android settings to enable this keyboard</string>
+    <string name="tip_main_set_ime">Choose this keyboard as the current input method</string>
+    <string name="tip_main_settings">Open keyboard settings</string>
+    <string name="tip_main_input_lang">Choose input languages and layouts</string>
+    <string name="tip_main_get_dicts">Find more dictionary packages</string>
+    <string name="tip_font_preview">Show a large preview of this typeface</string>
+    <string name="tip_font_download">Download this typeface to this device</string>
+    <string name="tip_font_remove">Delete the downloaded typeface from this device</string>
     <string name="main_personalize_title">Make it yours</string>
     <string name="main_try_title">Try it out</string>
     <string name="main_try_hint">Type here to test the keyboard</string>

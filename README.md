@@ -88,7 +88,7 @@ sha256sum -c hack3rs-keyboard-3.0.0.apk.sha256       # Linux
 
 Both commands should print `hack3rs-keyboard-3.0.0.apk: OK`. The expected
 SHA-256 is
-`6e3f826746a14798c72072b54e31b3459050b6e2d6b0016f8ad6a55a44e4a272`.
+`bc7178456d1a64f46bc40a88462e6fc487dd3c056b68ae918cce21d615c2f646`.
 
 ### With Obtainium
 
@@ -97,8 +97,8 @@ with this repository already filled in, so you only confirm **Add**; updates the
 arrive through this repository's releases. The badge uses Obtainium's public
 redirect page, which also offers a download if Obtainium is not installed yet.
 
-To add it by hand instead, paste `https://github.com/Einnovoeg/hackerskeyboard`
-into Obtainium's **Add App** screen. Each release carries the APK and its SHA-256
+You can also add it by hand in Obtainium's **Add App** screen with this
+repository's address. Each release carries the APK and its SHA-256
 checksum; Obtainium installs the APK and ignores the checksum file.
 
 ### Build from source

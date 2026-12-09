@@ -18,6 +18,7 @@
             android:layout_height="?attr/actionBarSize"
             app:navigationIcon="@drawable/ic_arrow_back"
             app:navigationContentDescription="@string/navigate_up"
+            android:tooltipText="@string/navigate_up"
             app:title="@string/title_font_library"
             app:titleTextAppearance="@style/TextAppearance.Material3.TitleLarge" />
     </com.google.android.material.appbar.AppBarLayout>

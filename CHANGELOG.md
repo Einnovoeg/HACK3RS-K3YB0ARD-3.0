@@ -1,5 +1,28 @@
 # Changelog
 
+## [3.0.0] - 2026-12-09
+
+### Hit-testing fixes
+
+- **Tap position** — taps landed shifted by the keyboard padding, so a tap on
+  a key centre could select the letter to its left. The tap check now uses the
+  same padding as the drawing code, and every operation that moves keys
+  (width fit, horizontal scale, padding change, one-handed mode) refreshes it.
+- **One proximity threshold** — near-miss distance is computed by `Keyboard`
+  and read by the proximity detector. Stale copies cannot disagree with the
+  current key sizes after a resize.
+- **Draw-time fit removed** — width fitting now runs only in `onSizeChanged`,
+  before draw. The settings preview still fits through the same path.
+
+Verified on device in normal, one-handed Left, one-handed Right and landscape
+modes. Taps at true key centres read back consistently, and the long-press
+popup slide selects the intended accent.
+
+### Hover tips
+
+- Main setup and font-library controls now carry hover tips for pointer and
+  stylus use.
+
 ## [3.0.0] - 2026-12-07
 
 First public 3.0.0 build. Every settings screen, tool screen and theme picker was
