@@ -1138,8 +1138,22 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
      * reads through the gaps and through the caps themselves.
      */
     private void syncBackgroundImage() {
-        // The Appearance Studio sets its own photo/panel and palette.
-        if (mStudioBackdrop) return;
+        // The Appearance Studio sets its own photo/panel and palette. Ask the
+        // store each time instead of trusting the cached flag: the picker clears
+        // the studio palette, and a stale flag left the old panel colour in place
+        // so a newly picked background image never showed.
+        if (AppearanceStudio.activePalette(getContext()) != null) {
+            mStudioBackdrop = true;
+            return;
+        }
+        if (mStudioBackdrop) {
+            // The studio palette is gone. Drop its photo and force a re-apply,
+            // even when the picked index is the one that was used before.
+            mStudioBackdrop = false;
+            mStudioPhotoDrawable = null;
+            mBackgroundImage = null;
+            mBackgroundIndex = -1;
+        }
         if (!mThemeBackgroundCaptured) {
             mThemeBackground = getBackground();
             mThemeBackgroundCaptured = true;
