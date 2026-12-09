@@ -1395,23 +1395,6 @@ public class Keyboard {
         updateProximityThreshold();
     }
 
-    public void setKeyboardWidth(int newWidth) {
-        if (newWidth <= 0) return;  // view not initialized?
-        if (mTotalWidth <= newWidth) return;  // it already fits
-        float scale = (float) newWidth / mTotalWidth;
-        Log.i(TAG, "Rescaling keyboard: " + mTotalWidth + " => " + newWidth);
-        for (Key key : mKeys) {
-            key.x = Math.round(key.x * scale);
-            key.width = Math.round(key.width * scale);
-            key.gap = Math.round(key.gap * scale);
-        }
-        mTotalWidth = newWidth;
-        mGridNeighbors = null;
-        // The shrink changed the real key widths. Measure from the keys
-        // now, not from the old one-handed scale.
-        updateProximityThreshold();
-    }
-
     /**
      * Fits the key grid to the exact width of the IME window from the XML base
      * geometry. This is also the reset used before applying one-handed scaling,

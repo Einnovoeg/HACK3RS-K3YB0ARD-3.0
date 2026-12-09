@@ -939,7 +939,7 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
      * Zero here made every tap land shifted by the padding.
      * The letter left of the intended one won (E -> D).
      * Callers must move the keys first (setKeyboard, resetToWidth,
-     * setHorizontalScale, setKeyboardWidth), then call this.
+     * setHorizontalScale), then call this.
      */
     private void refreshKeyDetector() {
         if (mKeyboard == null) return;
@@ -1369,12 +1369,10 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
     private void onBufferDraw(Canvas canvas) {
         //Log.i(TAG, "onBufferDraw called");
         if (/*mBuffer == null ||*/ mKeyboardChanged) {
-            // setKeyboardWidth() can shrink the keys to fit the view.
-            // It runs here, after setKeyboard().
-            // So refresh the tap check here too, or taps hit the old positions.
-            mKeyboard.setKeyboardWidth(
-                    Math.max(1, getWidth() - getPaddingLeft() - getPaddingRight()));
-            refreshKeyDetector();
+            // Fit is owned by onSizeChanged(), which runs before draw.
+            // It calls applyOneHanded() or resetKeyboardToWidth().
+            // Both move the keys and refresh the tap check there.
+            // So draw must not resize the keys again.
 //            if (mBuffer == null || mKeyboardChanged &&
 //                    (mBuffer.getWidth() != getWidth() || mBuffer.getHeight() != getHeight())) {
 //                // Make sure our bitmap is at least 1x1
