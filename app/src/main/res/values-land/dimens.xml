@@ -30,8 +30,6 @@
     <!-- Amount of allowance for selecting keys in a mini popup keyboard by sliding finger. -->
     <!-- popup_key_height x 1.7 -->
     <dimen name="mini_keyboard_slide_allowance">0.459in</dimen>
-    <!-- popup_key_height x 1.0 -->
-    <dimen name="mini_keyboard_vertical_correction">-0.270in</dimen>
     <!--  Key size for 5-row mode. Scaled up by 1.25 for 4-row mode. -->
     <dimen name="key_text_size">0.138in</dimen>
     <dimen name="key_label_text_size">0.103in</dimen>

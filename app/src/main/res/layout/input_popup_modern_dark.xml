@@ -19,7 +19,6 @@
             latin:keyBackground="@drawable/btn_keyboard_key_popup_modern_dark"
             latin:keyTextColor="@color/kb_modern_dark_key_text"
             latin:keyHysteresisDistance="0dip"
-            latin:verticalCorrection="@dimen/mini_keyboard_vertical_correction"
             latin:keyPreviewLayout="@layout/null_layout"
             latin:popupLayout="@layout/null_layout"
             />

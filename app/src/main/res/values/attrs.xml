@@ -64,8 +64,6 @@
         <!-- Hysteresis distance for key debouncing -->
         <attr name="keyHysteresisDistance" format="dimension" />
 
-        <!-- Amount to offset the touch Y coordinate by, for bias correction. -->
-        <attr name="verticalCorrection" format="dimension" />
 
         <!-- Layout resource for popup keyboards. -->
         <attr name="popupLayout" format="reference" />

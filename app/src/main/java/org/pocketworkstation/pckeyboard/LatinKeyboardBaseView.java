@@ -93,7 +93,6 @@ import java.util.WeakHashMap;
  * @attr ref R.styleable#LatinKeyboardBaseView_labelTextSize
  * @attr ref R.styleable#LatinKeyboardBaseView_keyTextSize
  * @attr ref R.styleable#LatinKeyboardBaseView_keyTextColor
- * @attr ref R.styleable#LatinKeyboardBaseView_verticalCorrection
  * @attr ref R.styleable#LatinKeyboardBaseView_popupLayout
  */
 public class LatinKeyboardBaseView extends View implements PointerTracker.UIProxy {
@@ -382,7 +381,10 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
                 ? navigationBottom + Math.round(6f * density)
                 : Math.round(30f * density);
         if (getPaddingTop() != top || getPaddingBottom() != bottom) {
+            // setPadding() also moves the tap check to the new padding.
             setPadding(getPaddingLeft(), top, getPaddingRight(), bottom);
+            requestLayout();
+            invalidateAllKeys();
         }
     }
     private int mKeyRadiusPx = -1;
@@ -401,7 +403,6 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
     private int mBackgroundAlpha;
     private float mBackgroundDimAmount;
     private float mKeyHysteresisDistance;
-    private float mVerticalCorrection;
     protected int mPreviewOffset;
     protected int mPreviewHeight;
     protected int mPopupLayout;
@@ -711,8 +712,6 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
                 mKeyBackground = a.getDrawable(attr);
             } else if (attr == R.styleable.LatinKeyboardBaseView_keyHysteresisDistance) {
                 mKeyHysteresisDistance = a.getDimensionPixelOffset(attr, 0);
-            } else if (attr == R.styleable.LatinKeyboardBaseView_verticalCorrection) {
-                mVerticalCorrection = a.getDimensionPixelOffset(attr, 0);
             } else if (attr == R.styleable.LatinKeyboardBaseView_keyTextSize) {
                 mKeyTextSize = a.getDimensionPixelSize(attr, 18);
             } else if (attr == R.styleable.LatinKeyboardBaseView_keyTextColor) {
@@ -894,20 +893,14 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
         mHandler.cancelPopupPreview();
         mKeyboard = keyboard;
         mKeyPressTimes.clear();
-        // Disable correctionX and correctionY, it doesn't seem to work as intended.
-        // mKeys = mKeyDetector.setKeyboard(keyboard, -getPaddingLeft(),-getPaddingTop() + mVerticalCorrection);
-        mKeys = mKeyDetector.setKeyboard(keyboard, 0, 0);
         mKeyboardVerticalGap = (int)getResources().getDimension(R.dimen.key_bottom_gap);
-        for (PointerTracker tracker : mPointerTrackers) {
-            tracker.setKeyboard(mKeys, mKeyHysteresisDistance);
-        }
+        refreshKeyDetector();
         mLabelScale = LatinIME.sKeyboardSettings.labelScalePref;
         //if (keyboard.mLayoutRows >= 4) mLabelScale *= 5.0f / keyboard.mLayoutRows;
         requestLayout();
         // Hint to reallocate the buffer if the size changed
         mKeyboardChanged = true;
         invalidateAllKeys();
-        computeProximityThreshold(keyboard);
         mMiniKeyboardCacheMain.clear();
         mMiniKeyboardCacheShift.clear();
         mMiniKeyboardCacheCaps.clear();
@@ -931,21 +924,54 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
      */
     /** Re-fits the current keyboard to the exact available view width. */
     void resetKeyboardToWidth(int width) {
-        if (mKeyboard != null) mKeyboard.resetToWidth(width);
+        if (mKeyboard == null) return;
+        mKeyboard.resetToWidth(width);
+        // Key positions moved. Refresh the tap check now.
+        // Do not wait for the scale step. That step may do nothing.
+        // It does nothing when the mode is off or stays the same.
+        refreshKeyDetector();
+        invalidateAllKeys();
     }
 
     public void setHorizontalScale(float scale) {
         if (mKeyboard == null) return;
         mKeyboard.setHorizontalScale(scale);
-        // Touch coordinates are view coordinates, so compensate for the empty
-        // side's padding before asking the keyboard which key was hit.
-        mKeys = mKeyDetector.setKeyboard(mKeyboard, -getPaddingLeft(), 0);
+        refreshKeyDetector();
+        requestLayout();
+        invalidateAllKeys();
+    }
+
+    /**
+     * Gives the tap check the same padding that the draw code uses.
+     * Keys are drawn at key.x + paddingLeft and key.y + paddingTop
+     * (see onBufferDraw). A tap arrives with view coordinates.
+     * So the tap check must subtract the same padding.
+     * Zero here made every tap land shifted by the padding.
+     * The letter left of the intended one won (E -> D).
+     */
+    private void refreshKeyDetector() {
+        if (mKeyboard == null) return;
+        mKeys = mKeyDetector.setKeyboard(mKeyboard, -getPaddingLeft(), -getPaddingTop());
         for (PointerTracker tracker : mPointerTrackers) {
             tracker.setKeyboard(mKeys, mKeyHysteresisDistance);
         }
-        computeProximityThreshold(mKeyboard);
-        requestLayout();
-        invalidateAllKeys();
+        if (mKeys.length == 0) return;
+        int dimensionSum = 0;
+        for (Key key : mKeys) {
+            dimensionSum += Math.min(key.width, key.height + mKeyboardVerticalGap) + key.gap;
+        }
+        mKeyDetector.setProximityThreshold((int) (dimensionSum * 1.55f / mKeys.length));
+    }
+
+    /**
+     * Any padding change moves where keys are drawn.
+     * So any padding change must also move the tap check.
+     * This covers the vertical inset and one-handed mode.
+     */
+    @Override
+    public void setPadding(int left, int top, int right, int bottom) {
+        super.setPadding(left, top, right, bottom);
+        refreshKeyDetector();
     }
 
     /**
@@ -1306,26 +1332,6 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
         }
     }
 
-    /**
-     * Compute the average distance between adjacent keys (horizontally and vertically)
-     * and square it to get the proximity threshold. We use a square here and in computing
-     * the touch distance from a key's center to avoid taking a square root.
-     * @param keyboard
-     */
-    private void computeProximityThreshold(Keyboard keyboard) {
-        if (keyboard == null) return;
-        final Key[] keys = mKeys;
-        if (keys == null) return;
-        int length = keys.length;
-        int dimensionSum = 0;
-        for (int i = 0; i < length; i++) {
-            Key key = keys[i];
-            dimensionSum += Math.min(key.width, key.height + mKeyboardVerticalGap) + key.gap;
-        }
-        if (dimensionSum < 0 || length == 0) return;
-        mKeyDetector.setProximityThreshold((int) (dimensionSum * 1.55f / length));
-    }
-
     @Override
     public void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
@@ -1335,7 +1341,7 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
             if (LatinIME.sKeyboardSettings != null) {
                 LatinIME.applyOneHanded(this, getContext());
             } else {
-                mKeyboard.resetToWidth(Math.max(1,
+                resetKeyboardToWidth(Math.max(1,
                         w - getPaddingLeft() - getPaddingRight()));
             }
         }
@@ -1377,7 +1383,12 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
     private void onBufferDraw(Canvas canvas) {
         //Log.i(TAG, "onBufferDraw called");
         if (/*mBuffer == null ||*/ mKeyboardChanged) {
-            mKeyboard.setKeyboardWidth(mViewWidth);
+            // setKeyboardWidth() can shrink the keys to fit the view.
+            // It runs here, after setKeyboard().
+            // So refresh the tap check here too, or taps hit the old positions.
+            mKeyboard.setKeyboardWidth(
+                    Math.max(1, getWidth() - getPaddingLeft() - getPaddingRight()));
+            refreshKeyDetector();
 //            if (mBuffer == null || mKeyboardChanged &&
 //                    (mBuffer.getWidth() != getWidth() || mBuffer.getHeight() != getHeight())) {
 //                // Make sure our bitmap is at least 1x1
