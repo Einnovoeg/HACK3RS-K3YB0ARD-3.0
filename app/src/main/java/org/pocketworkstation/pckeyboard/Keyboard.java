@@ -599,15 +599,6 @@ public class Keyboard {
                 popup.append(c);
             }
 
-            // A letter key's alternates often start with its number, for example
-            // "3èéêë". That digit is the number hint on the key, but in the
-            // popup it took the first cell, which sits directly above the key.
-            // A long press then opened on the number, and a straight slide up
-            // typed it instead of an accent. Keep the digit, but last.
-            if (popup.length() > 1 && Character.isDigit(popup.charAt(0))) {
-                popup.append(popup.charAt(0)).deleteCharAt(0);
-            }
-
             if (addExtra) {
                 StringBuilder extra = new StringBuilder(3 + popup.length());
                 int flags = LatinIME.sKeyboardSettings.popupKeyboardFlags;
@@ -665,6 +656,15 @@ public class Keyboard {
 
             String popup = getPopupKeyboardContent(keyboard.isShiftCaps(), keyboard.isShifted(isSimpleUppercase), true);
             //Log.i(TAG, "getPopupKeyboard: popup='" + popup + "' for " + this);
+            // A letter key's alternates often start with its number, for example
+            // "3èéêë". That digit is the number hint on the key, but in the strip
+            // it took the first cell, which sits directly above the key, so a long
+            // press and a straight slide up typed the number instead of an accent.
+            // Keep the digit, but last. Keys on the right half get their strip
+            // reversed by the constructor, so there the digit stays in front.
+            if (popup.length() > 1 && Character.isDigit(popup.charAt(0)) && !popupReversed) {
+                popup = popup.substring(1) + popup.charAt(0);
+            }
             if (popup.length() > 0) {
                 int resId = popupResId;
                 if (resId == 0) resId = R.xml.kbd_popup_template;
