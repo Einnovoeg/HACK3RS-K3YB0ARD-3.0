@@ -171,6 +171,7 @@
         android:keyboardMode="@+id/mode_normal"
         android:rowEdgeFlags="bottom"
     >
+        <!-- One tap to the gamepad panel; see GamepadPanel. -->
         <Key
             android:codes="@integer/key_symbol"
             android:keyLabel="@string/label_symbol_key"
@@ -184,7 +185,11 @@
             android:codes="@integer/key_space"
             android:keyIcon="@drawable/sym_keyboard_space"
             android:iconPreview="@drawable/sym_keyboard_feedback_space"
-            android:keyWidth="40%p"
+            android:keyWidth="30%p"
+            android:isModifier="true" />
+        <Key
+            android:codes="@integer/key_gamepad"
+            android:keyLabel="GP"
             android:isModifier="true" />
         <Key
             android:keyLabel="."
@@ -203,6 +208,7 @@
         android:keyboardMode="@+id/mode_url"
         android:rowEdgeFlags="bottom"
     >
+        <!-- One tap to the gamepad panel; see GamepadPanel. -->
         <Key
             android:codes="@integer/key_symbol"
             android:keyLabel="@string/label_symbol_key"
@@ -216,7 +222,11 @@
             android:codes="@integer/key_space"
             android:keyIcon="@drawable/sym_keyboard_space"
             android:iconPreview="@drawable/sym_keyboard_feedback_space"
-            android:keyWidth="40%p"
+            android:keyWidth="30%p"
+            android:isModifier="true" />
+        <Key
+            android:codes="@integer/key_gamepad"
+            android:keyLabel="GP"
             android:isModifier="true" />
         <Key
             android:keyLabel="."

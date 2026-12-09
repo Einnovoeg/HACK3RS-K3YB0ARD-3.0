@@ -1613,7 +1613,7 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
                 } else {
                     labelSize = (int)(mKeyTextSize * mLabelScale);
                 }
-                paint.setTypeface(getLabelTypeface(wordLabel));
+                paint.setTypeface(labelTypefaceFor(label, wordLabel, paint));
 
                 // Keep the label inside its key no matter what scale or font is chosen.
                 final int maxByHeight = (int) (key.height * 0.62f);
@@ -1644,7 +1644,10 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
                     paintHint.setTextSize(hintTextSize);
 
                     final int hintLabelHeight = getLabelHeight(paintHint, hintTextSize);
-                    int x = key.width - padding.right;
+                    // Keep the hint inside the cap. With no drawable padding the
+                    // right edge of the hint sat on the key edge, so the next key
+                    // (drawn after this one) covered part of the glyph.
+                    int x = key.width - Math.max(padding.right, hintRightInset());
                     // Keep top-row hints below the surface edge; otherwise the
                     // upper part of glyphs such as ! and @ is clipped.
                     final boolean topRow = (key.edgeFlags & Keyboard.EDGE_TOP) != 0;
@@ -1663,7 +1666,7 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
                     paintHint.setTextSize(hintTextSize);
 
                     final int hintLabelHeight = getLabelHeight(paintHint, hintTextSize);
-                    int x = key.width - padding.right;
+                    int x = key.width - Math.max(padding.right, hintRightInset());
                     final boolean topRow = (key.edgeFlags & Keyboard.EDGE_TOP) != 0;
                     int baseline = padding.top + hintLabelHeight
                             * ((hint.equals("") ? 12 : 26) + (topRow ? 10 : 0)) / 10;
@@ -2937,6 +2940,52 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
             return text.toLowerCase(java.util.Locale.US);
         }
         return label;
+    }
+
+    /** Gap between a hint glyph and the right edge of its key, in pixels. */
+    private int hintRightInset() {
+        return Math.max(1, Math.round(3f * getResources().getDisplayMetrics().density));
+    }
+
+    /**
+     * Typeface for one key label. A downloaded or system font may not contain
+     * the glyph (an arrow, a symbol or an emoji), and then the key draws blank.
+     * In that case the label falls back to a font that does have it.
+     */
+    private Typeface labelTypefaceFor(String label, boolean wordLabel, Paint paint) {
+        final Typeface chosen = getLabelTypeface(wordLabel);
+        if (chosen == null || label == null || label.isEmpty()) {
+            return chosen == null ? Typeface.DEFAULT : chosen;
+        }
+        if (drawsEveryGlyph(paint, chosen, label)) {
+            return chosen;
+        }
+        final Typeface plain = wordLabel ? Typeface.DEFAULT : mKeyTextStyle;
+        if (drawsEveryGlyph(paint, plain, label)) {
+            return plain;
+        }
+        return Typeface.DEFAULT;
+    }
+
+    /** True when the typeface draws every code point in the text. */
+    private static boolean drawsEveryGlyph(Paint paint, Typeface typeface, String text) {
+        if (android.os.Build.VERSION.SDK_INT < 23) {
+            return true;
+        }
+        final Typeface previous = paint.getTypeface();
+        paint.setTypeface(typeface);
+        boolean complete = true;
+        for (int i = 0; i < text.length(); ) {
+            final int codePoint = text.codePointAt(i);
+            final int length = Character.charCount(codePoint);
+            if (!paint.hasGlyph(text.substring(i, i + length))) {
+                complete = false;
+                break;
+            }
+            i += length;
+        }
+        paint.setTypeface(previous);
+        return complete;
     }
 
     /** Typeface for key labels, honouring the "Key font" setting. */

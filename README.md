@@ -146,9 +146,10 @@ See [DEPENDENCIES.md](DEPENDENCIES.md) for the full dependency and version list.
 - **Gesture typing is not included** — this is a precision keyboard, not a
   swipe-typing keyboard.
 - **Height:** drag the top edge of the keyboard, or use Settings → Keyboard height.
-- **Gamepad:** tap the ⌘ key on the bottom row, then **Gamepad**. Every button
-  sends a real `KEYCODE_BUTTON_*` / `KEYCODE_DPAD_*` event. Enter
-  ↑ ↑ ↓ ↓ ← → ← → B A for a surprise.
+- **Gamepad:** tap the **GP** key on the bottom row. The controller opens over
+  the keyboard; **Back to keyboard** returns. Every button sends a real
+  `KEYCODE_BUTTON_*` / `KEYCODE_DPAD_*` event. Enter ↑ ↑ ↓ ↓ ← → ← → B A for a
+  surprise.
 
 The complete settings reference is in [docs/SETTINGS.md](docs/SETTINGS.md). The
 full user guide — every screen, every option, what is new in 3.0 and what is
@@ -226,7 +227,7 @@ needed. Items without a fix are open; please report if you see them on your devi
 | Robolectric JVM test | **Open** | 61 of 62 local JVM tests pass. `KeyboardLayoutMatrixRobolectricTest.oneHandedFitsInPortraitAndLandscape` fails while Robolectric loads its native runtime library, before any app code runs. Needs a working Robolectric setup or a replacement test harness. |
 | Automatic tap tests | **Work in progress** | Taps, long-press popups and one-handed modes were checked by hand on one phone. Automatic tests for normal, Left, Right and landscape modes would catch regressions without a phone. |
 | Rotate with the keyboard open | **Work in progress** | Taps were verified after rotating and re-focusing. Taps right after a rotation with the keyboard already open were not measured. |
-| Device coverage | **Open** | Verification is limited to Android 16 on a Motorola moto g 2025. Reports from other brands, Android versions, tablets and foldables are welcome. |
+| Device coverage | **Open** | Verified on Android 16 (Motorola moto g 2025) and Android 17 (Pixel 11). Reports from other brands, versions, tablets and foldables are welcome. |
 | Gesture typing | **Not started** | A swipe decoder is not implemented. This is a precision keyboard today. |
 | Dictionaries and prediction | **Work in progress** | Word lists are old and some language packs are incomplete. Next-word prediction is basic. |
 | Translations | **Work in progress** | Newer 3.0 settings strings are not translated in every locale. |

@@ -184,6 +184,9 @@ in **Layout & sizing**.
 **Commands key.** The key with the ring icon on the bottom row opens the extra
 panels: macro panel, emoji, clipboard, gamepad and settings.
 
+**Gamepad key.** The **GP** key next to the commands key opens the controller
+pad in one tap. See [Gamepad panel](#gamepad-panel).
+
 ---
 
 ## Themes and backgrounds
@@ -421,7 +424,10 @@ The emoji data is derived from Unicode data and is used under the Unicode Licens
 
 ## Gamepad panel
 
-Tap the commands key on the bottom row, then **Gamepad**.
+Tap the **GP** key on the bottom row. On the 5-row layout it sits between the
+settings key and the space bar. The command panels also list **Gamepad**.
+
+**Back to keyboard** at the bottom of the pad returns to typing.
 
 Every button sends a real `KEYCODE_BUTTON_*` or `KEYCODE_DPAD_*` event through the
 input connection. You can choose the glyph set (Xbox, Switch, PlayStation), the

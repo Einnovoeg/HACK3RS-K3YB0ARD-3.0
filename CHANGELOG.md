@@ -1,5 +1,27 @@
 # Changelog
 
+## [Unreleased]
+
+### Gamepad reachable in one tap
+
+- **GP key** on the bottom row of the 5-row compact board and the 4-row qwerty
+  board, next to the settings key. Before this, the gamepad panel could only be
+  opened from the command panels or the command key of the full board, so most
+  layouts had no way to reach it.
+
+### Key labels fully visible
+
+- **Hint glyphs stay inside the key.** The alternate glyph at the top right of a
+  key sat on the key edge, and the next key covered half of it. It now keeps a
+  small gap from the edge.
+- **Fonts without a glyph no longer draw blank keys.** If the chosen key font
+  cannot draw a label, the label falls back to a font that can.
+- **The suggestion strip fits the screen.** A full row of short suggestions is
+  squeezed to the width of the view, so the last glyph is no longer cut off.
+
+Verified on a Pixel 11 with Android 17: the GP key opens the pad, and the hint
+and suggestion glyphs at the right edge are complete.
+
 ## [3.0.0] - 2026-12-09
 
 ### Hit-testing fixes

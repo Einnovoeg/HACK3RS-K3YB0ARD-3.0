@@ -336,8 +336,53 @@ public class CandidateView extends View {
         mHaveMinimalSuggestion = haveMinimalSuggestion;
         // Compute the total width
         onDraw(null);
+        fitWidthsToView();
         invalidate();
         requestLayout();
+    }
+
+    /**
+     * Keeps the whole suggestion strip on screen. The cells are at least one
+     * comfortable touch wide, so a full row of short suggestions (the
+     * punctuation row and a wide font) ran past the right edge and the last
+     * glyph was cut. The cells shrink only while every word still fits.
+     */
+    private void fitWidthsToView() {
+        final int viewWidth = getWidth();
+        final int count = mSuggestions.size();
+        if (viewWidth <= 0 || count == 0) return;
+        int total = 0;
+        int textTotal = 0;
+        for (int i = 0; i < count; i++) {
+            if (mWordWidth[i] <= 0) continue;
+            total += mWordWidth[i];
+            CharSequence word = mSuggestions.get(i);
+            if (word != null) {
+                textTotal += (int) mPaint.measureText(word, 0, word.length()) + X_GAP;
+            }
+        }
+        if (total <= viewWidth) return;
+        // Never squeeze a word into its neighbour: if the text alone does not
+        // fit, leave the strip scrollable as before.
+        if (textTotal >= viewWidth) return;
+        int used = 0;
+        int last = -1;
+        for (int i = 0; i < count; i++) {
+            if (mWordWidth[i] <= 0) continue;
+            mWordWidth[i] = Math.max(1, (int) ((long) mWordWidth[i] * viewWidth / total));
+            used += mWordWidth[i];
+            last = i;
+        }
+        if (last >= 0) {
+            mWordWidth[last] = Math.max(1, mWordWidth[last] + (viewWidth - used));
+        }
+        mTotalWidth = viewWidth;
+    }
+
+    @Override
+    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        if (w != oldw) fitWidthsToView();
     }
 
     public boolean isShowingAddToDictionaryHint() {
