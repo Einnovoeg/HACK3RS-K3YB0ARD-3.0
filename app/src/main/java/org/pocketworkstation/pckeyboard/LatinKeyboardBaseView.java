@@ -381,10 +381,8 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
                 ? navigationBottom + Math.round(6f * density)
                 : Math.round(30f * density);
         if (getPaddingTop() != top || getPaddingBottom() != bottom) {
-            // setPadding() also moves the tap check to the new padding.
             setPadding(getPaddingLeft(), top, getPaddingRight(), bottom);
             requestLayout();
-            invalidateAllKeys();
         }
     }
     private int mKeyRadiusPx = -1;
@@ -412,8 +410,6 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
     /** Static rendering for the settings preview: no animation loop, no touch. */
     private boolean mPreviewMode;
     private Key[] mKeys;
-    // TODO this attribute should be gotten from Keyboard.
-    private int mKeyboardVerticalGap;
 
     // Key preview popup
     protected TextView mPreviewText;
@@ -893,8 +889,11 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
         mHandler.cancelPopupPreview();
         mKeyboard = keyboard;
         mKeyPressTimes.clear();
-        mKeyboardVerticalGap = (int)getResources().getDimension(R.dimen.key_bottom_gap);
-        refreshKeyDetector();
+        mKeys = mKeyDetector.setKeyboard(keyboard, -getPaddingLeft(), -getPaddingTop());
+        for (PointerTracker tracker : mPointerTrackers) {
+            tracker.setKeyboard(mKeys, mKeyHysteresisDistance);
+        }
+        updateProximityThreshold();
         mLabelScale = LatinIME.sKeyboardSettings.labelScalePref;
         //if (keyboard.mLayoutRows >= 4) mLabelScale *= 5.0f / keyboard.mLayoutRows;
         requestLayout();
@@ -917,18 +916,10 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
         return mKeyboard;
     }
 
-    /**
-     * Narrows the key grid for one-handed mode. Padding decides which side the
-     * keys are aligned to; the view itself still fills the IME window so the
-     * background art covers the empty side too.
-     */
     /** Re-fits the current keyboard to the exact available view width. */
     void resetKeyboardToWidth(int width) {
         if (mKeyboard == null) return;
         mKeyboard.resetToWidth(width);
-        // Key positions moved. Refresh the tap check now.
-        // Do not wait for the scale step. That step may do nothing.
-        // It does nothing when the mode is off or stays the same.
         refreshKeyDetector();
         invalidateAllKeys();
     }
@@ -942,12 +933,14 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
     }
 
     /**
-     * Gives the tap check the same padding that the draw code uses.
+     * Re-points the tap check at the current keys and padding.
      * Keys are drawn at key.x + paddingLeft and key.y + paddingTop
      * (see onBufferDraw). A tap arrives with view coordinates.
      * So the tap check must subtract the same padding.
      * Zero here made every tap land shifted by the padding.
      * The letter left of the intended one won (E -> D).
+     * Callers must move the keys first (setKeyboard, resetToWidth,
+     * setHorizontalScale, setKeyboardWidth), then call this.
      */
     private void refreshKeyDetector() {
         if (mKeyboard == null) return;
@@ -955,18 +948,28 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
         for (PointerTracker tracker : mPointerTrackers) {
             tracker.setKeyboard(mKeys, mKeyHysteresisDistance);
         }
-        if (mKeys.length == 0) return;
+        updateProximityThreshold();
+    }
+
+    /**
+     * The near-key radius for touch correction. It follows the
+     * current key sizes, so it is recomputed with every geometry
+     * change. A padding-only change does not change key sizes,
+     * but recomputing gives the same value, so one path serves both.
+     */
+    private void updateProximityThreshold() {
+        if (mKeys == null || mKeys.length == 0) return;
         int dimensionSum = 0;
         for (Key key : mKeys) {
-            dimensionSum += Math.min(key.width, key.height + mKeyboardVerticalGap) + key.gap;
+            dimensionSum += Math.min(key.width, key.height) + key.gap;
         }
         mKeyDetector.setProximityThreshold((int) (dimensionSum * 1.55f / mKeys.length));
     }
 
     /**
-     * Any padding change moves where keys are drawn.
-     * So any padding change must also move the tap check.
-     * This covers the vertical inset and one-handed mode.
+     * Padding moves where keys are drawn. So a padding change must
+     * also move the tap check. This covers the vertical inset and
+     * one-handed mode, which is padding plus key scaling.
      */
     @Override
     public void setPadding(int left, int top, int right, int bottom) {

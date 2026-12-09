@@ -815,14 +815,17 @@ public class LatinIME extends InputMethodService implements
         }
         int left = inset + ("right".equals(mode) ? pad : 0);
         int right = inset + ("left".equals(mode) ? pad : 0);
-        view.setPadding(left, view.getPaddingTop(), right, view.getPaddingBottom());
         if (view instanceof LatinKeyboardBaseView) {
+            // Scale first, then pad once. setPadding() refreshes the tap
+            // check with the new offsets. So the keys must already sit at
+            // their final size when the padding lands.
             LatinKeyboardBaseView keyboardView = (LatinKeyboardBaseView) view;
             // Reset from the XML geometry first so rotating, changing theme, or
             // toggling one-handed mode cannot compound a previous scale.
             keyboardView.resetKeyboardToWidth(contentWidth);
             keyboardView.setHorizontalScale(scale);
         }
+        view.setPadding(left, view.getPaddingTop(), right, view.getPaddingBottom());
     }
 
     @Override
