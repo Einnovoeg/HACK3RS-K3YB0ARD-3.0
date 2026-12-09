@@ -11,7 +11,7 @@ Gingerbread keyboard. The upstream project name is kept in the credits; this for
 ships as HACK3RS K3YB0ARD 3.0.0. See
 [Credits and licences](#credits-and-licences).
 
-[![Add to Obtainium](docs/assets/obtainium-badge.svg)](https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fadd%2Fhttps%3A%2F%2Fgithub.com%2FEinnovoeg%2Fhackerskeyboard)
+[![Add to Obtainium](docs/assets/obtainium-badge.svg)](https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fadd%2Fhttps%3A%2F%2Fgithub.com%2FEinnovoeg%2FHACK3RS-K3YB0ARD-3.0)
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/einnovoeg)
 
@@ -150,7 +150,9 @@ See [DEPENDENCIES.md](DEPENDENCIES.md) for the full dependency and version list.
   sends a real `KEYCODE_BUTTON_*` / `KEYCODE_DPAD_*` event. Enter
   ↑ ↑ ↓ ↓ ← → ← → B A for a surprise.
 
-The complete settings reference is in [docs/SETTINGS.md](docs/SETTINGS.md).
+The complete settings reference is in [docs/SETTINGS.md](docs/SETTINGS.md). The
+full user guide — every screen, every option, what is new in 3.0 and what is
+still broken — is in **[docs/GUIDE.md](docs/GUIDE.md)**.
 
 ## Settings overview
 
@@ -194,7 +196,8 @@ Settings are a grouped hub, searchable and previewed live:
 
 ## Known limitations and work needed
 
-These are real gaps, not planned features:
+These are real gaps, not planned features. This section is kept up to date so
+nobody has to guess what works and what does not.
 
 - **No gesture typing / swipe decoding.**
 - **Basic dictionaries and next-word prediction.** Some language packs are
@@ -210,13 +213,33 @@ These are real gaps, not planned features:
 - **Network-dependent font library:** previews work offline, but downloading a new
   font requires internet access.
 
+## Open issues
+
+Work in progress and open bugs. Each item states what is wrong and what is still
+needed. Items without a fix are open; please report if you see them on your device.
+
+| Issue | Status | What is needed |
+| --- | --- | --- |
+| Long-press popup slide in one-handed Right mode | **Open** | Holding E and sliding to the accent strip can type the number key below the strip instead of the accented letter. Normal and Left mode were verified correct. The popup drawing and the touch handling need to agree in Right mode. |
+| Robolectric JVM test | **Open** | 61 of 62 local JVM tests pass. `KeyboardLayoutMatrixRobolectricTest.oneHandedFitsInPortraitAndLandscape` fails while Robolectric loads its native runtime library, before any app code runs. Needs a working Robolectric setup or a replacement test harness. |
+| Automatic tap tests | **Work in progress** | Taps, long-press popups and one-handed modes were checked by hand on one phone. Automatic tests for normal, Left, Right and landscape modes would catch regressions without a phone. |
+| Rotate with the keyboard open | **Work in progress** | Taps were verified after rotating and re-focusing. Taps right after a rotation with the keyboard already open were not measured. |
+| Device coverage | **Open** | Verification is limited to Android 16 on a Motorola moto g 2025. Reports from other brands, Android versions, tablets and foldables are welcome. |
+| Gesture typing | **Not started** | A swipe decoder is not implemented. This is a precision keyboard today. |
+| Dictionaries and prediction | **Work in progress** | Word lists are old and some language packs are incomplete. Next-word prediction is basic. |
+| Translations | **Work in progress** | Newer 3.0 settings strings are not translated in every locale. |
+| Accessibility | **Open** | Custom-drawn keys give limited spoken feedback for screen readers. |
+| Hover tips | **Work in progress** | Hover tips were added to the main setup screen and the font library. The rest of the settings screens still need them. |
+| Gamepad in games | **Known limit** | The panel sends key events through the input connection. Games that read the physical controller API do not detect it. |
+
 **Help wanted.** If you find a bug, please open an issue with the device,
 Android version, reproduction steps and expected/actual behaviour. Pull requests
 are welcome for translations, dictionaries, gesture typing, accessibility,
 foldable layouts and device-specific fixes. Please read
 [CONTRIBUTING](docs/CONTRIBUTING.md) first; small, tested changes are easiest to
 review. If you can reproduce a known limitation on your device, a detailed report
-is genuinely useful even if you cannot fix it.
+is genuinely useful even if you cannot fix it. Fixes for any item in the table
+above are welcome, especially the one-handed Right popup and the test setup.
 
 ## Credits and licences
 
@@ -243,6 +266,21 @@ This project is a derivative work. Full credit and licence texts are in
 This fork is released under the **Apache License 2.0**. You may reuse, modify and
 redistribute the code provided you retain the copyright notices and licence texts.
 Third-party components remain under their own licences.
+
+## Contributors
+
+- **Klaus Weidner** — original author of Hacker's Keyboard, and author of most of
+  the code this fork builds on: <https://github.com/klausw/hackerskeyboard>.
+- **The Android Open Source Project and its contributors** — the Gingerbread
+  keyboard and LatinIME that Hacker's Keyboard descends from.
+- **Everyone in the upstream contributor graph**:
+  <https://github.com/klausw/hackerskeyboard/graphs/contributors>.
+- **This fork's maintainer and contributors** — see the commit history and
+  <https://github.com/Einnovoeg/HACK3RS-K3YB0ARD-3.0/graphs/contributors>.
+
+This is an **unofficial community fork**. It is not the original project, and the
+original authors do not endorse or support it. Please report bugs in this fork
+here, not to the upstream project.
 
 ## Contributing
 

@@ -47,8 +47,6 @@ import java.util.List;
  */
 public class Main extends AppCompatActivity {
 
-    private final static String MARKET_URI = "market://search?q=pub:\"Klaus Weidner\"";
-
     private TextView mStatusEnabled;
     private TextView mStatusSelected;
     private MaterialButton mEnableButton;
@@ -96,18 +94,6 @@ public class Main extends AppCompatActivity {
         MaterialButton settingsButton = findViewById(R.id.main_setup_btn_settings);
         settingsButton.setOnClickListener(v ->
                 startActivity(new Intent(this, LatinIMESettings.class)));
-
-        MaterialButton dictButton = findViewById(R.id.main_setup_btn_get_dicts);
-        dictButton.setOnClickListener(v -> {
-            Intent it = new Intent(Intent.ACTION_VIEW, Uri.parse(MARKET_URI));
-            try {
-                startActivity(it);
-            } catch (ActivityNotFoundException e) {
-                Toast.makeText(getApplicationContext(),
-                        getResources().getString(R.string.no_market_warning),
-                        Toast.LENGTH_LONG).show();
-            }
-        });
 
         TextView description = findViewById(R.id.main_description);
         String html = getString(R.string.main_body);

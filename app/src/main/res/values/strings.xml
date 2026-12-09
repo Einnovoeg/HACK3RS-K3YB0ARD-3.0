@@ -716,11 +716,9 @@
 
     <string name="voice_not_enabled_warning">Voice input is not available in this version.</string>
     <string name="recorrect_warning">FYI: recorrection does not work correctly on pre-Gingerbread devices due to missing operating system support.</string>
-    <string name="no_market_warning">Unable to launch Play Store.</string>
     <!-- Title for Latin keyboard debug settings activity / dialog -->
     <string name="main_setup_configure_imes">Enable keyboard</string>
     <string name="main_setup_set_ime">Set input method</string>
-    <string name="main_setup_get_dicts">More</string>
     <string name="main_setup_input_lang">Input languages</string>
     <string name="main_setup_settings">Settings</string>
     <string name="main_setup_test">Test</string>
@@ -751,11 +749,6 @@
           <p>&#8226; When typing, slide the space bar horizontally to switch between selected layouts.
         </blockquote>
 
-        <h3>Optional: Install completion dictionary packages:</h3>
-        <blockquote>
-          <p>&#8226; Press the <b>More</b> button above to do a Play Store search for the keyboard's developer name, this will show free downloadable completion dictionary packages.</p>
-        </blockquote>
-        
         <h2>Additional information</h2>
         <p>Please refer to the <a href='https://github.com/klausw/hackerskeyboard'>project web page</a> for more information, including the user's guide, issue tracker, and discussion group.</p>
       "]]>
@@ -785,7 +778,6 @@
     <string name="tip_main_set_ime">Choose this keyboard as the current input method</string>
     <string name="tip_main_settings">Open keyboard settings</string>
     <string name="tip_main_input_lang">Choose input languages and layouts</string>
-    <string name="tip_main_get_dicts">Find more dictionary packages</string>
     <string name="tip_font_preview">Show a large preview of this typeface</string>
     <string name="tip_font_download">Download this typeface to this device</string>
     <string name="tip_font_remove">Delete the downloaded typeface from this device</string>
