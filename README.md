@@ -152,7 +152,9 @@ See [DEPENDENCIES.md](DEPENDENCIES.md) for the full dependency and version list.
 
 The complete settings reference is in [docs/SETTINGS.md](docs/SETTINGS.md). The
 full user guide — every screen, every option, what is new in 3.0 and what is
-still broken — is in **[docs/GUIDE.md](docs/GUIDE.md)**.
+still broken — is in **[docs/GUIDE.md](docs/GUIDE.md)**, and the same guide is
+split into pages in the **[wiki](https://github.com/Einnovoeg/HACK3RS-K3YB0ARD-3.0/wiki)**
+with a sidebar and an A–Z list of pages.
 
 ## Settings overview
 
