@@ -6,15 +6,17 @@ fork existed.
 
 GitHub hides the contributor list on the front page of a fork, so this file keeps
 the credit in plain view. The names below come from the copyright headers in the
-source and from the authors recorded in this repository's commit history.
+source and from the authors recorded in this repository's commit history. Each
+section says which of the two it uses.
 
 ## Original author
 
 - **Klaus Weidner** — author of
   [Hacker's Keyboard](https://github.com/klausw/hackerskeyboard), the project this
-  fork starts from (Apache License 2.0). He wrote most of the code here: the
-  keyboard view, the key layout engine, tap detection, the native dictionary code,
-  the settings screens and the build files.
+  fork starts from (Apache License 2.0). His name is in the header of
+  `app/src/main/res/values/size-defaults.xml`, and the commit history credits him
+  with most of the code here: the keyboard view, the key layout engine, tap
+  detection, the native dictionary code, the settings screens and the build files.
 
 The original project is not connected to this fork. It does not endorse or
 support it.
@@ -22,29 +24,39 @@ support it.
 ## AOSP keyboard authors
 
 Hacker's Keyboard descends from the AOSP Gingerbread keyboard and from LatinIME.
-Those files carry `Copyright (C) 2008-2011 The Android Open Source Project` and
-`Copyright (C) 2008-2010 Google Inc.` and are used under the Apache License 2.0.
+The files that came from there carry only these copyright lines:
 
-These authors of that code appear in this repository's history, most commits
-first:
+    Copyright (C) 2008-2011 The Android Open Source Project
+    Copyright (C) 2008-2010 Google Inc.
 
-1. Tadashi G. Takaoka
-2. Amith Yamasani
-3. Eric Fischer
-4. Ken Wakasa
-5. `satok` (author name as recorded in git)
-6. Kenny Root
-7. Jean-Baptiste Queru
-8. Valentin Kravtsov
-9. Maryam Garrett
-10. Mike LeBeau
-11. Daniel Sandler
-12. Christopher Tate
-13. Ying Wang
-14. Jeff Hamilton
-15. Dan Bornstein
-16. Mike Cleron
-17. Mitsuru Oshima
+No individual name appears in those file headers. The code is used under the
+Apache License 2.0.
+
+The names below are **not** the authors of every file in this tree. They are the
+people who wrote commits in the history that this tree contains, through
+Hacker's Keyboard. One person's commit can touch code that this fork does not
+ship, and one file can hold work by several people. Each name was checked with
+`git log --author` in this repository; the number is that author's commit count.
+
+| Author | Commits |
+| --- | --- |
+| Tadashi G. Takaoka | 233 |
+| Amith Yamasani | 177 |
+| `satok` (author name as recorded in git) | 111 |
+| Eric Fischer | 108 |
+| Ken Wakasa | 95 |
+| Kenny Root | 21 |
+| Jean-Baptiste Queru | 12 |
+| Valentin Kravtsov | 7 |
+| Maryam Garrett | 7 |
+| Mike LeBeau | 6 |
+| Daniel Sandler | 6 |
+| Christopher Tate | 6 |
+| Ying Wang | 5 |
+| Jeff Hamilton | 3 |
+| Dan Bornstein | 3 |
+| Mike Cleron | 2 |
+| Mitsuru Oshima | 2 |
 
 The complete list, with the work each person did, is in the git history:
 <https://github.com/klausw/hackerskeyboard/graphs/contributors>.
