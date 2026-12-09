@@ -893,7 +893,6 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
         for (PointerTracker tracker : mPointerTrackers) {
             tracker.setKeyboard(mKeys, mKeyHysteresisDistance);
         }
-        updateProximityThreshold();
         mLabelScale = LatinIME.sKeyboardSettings.labelScalePref;
         //if (keyboard.mLayoutRows >= 4) mLabelScale *= 5.0f / keyboard.mLayoutRows;
         requestLayout();
@@ -948,22 +947,6 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
         for (PointerTracker tracker : mPointerTrackers) {
             tracker.setKeyboard(mKeys, mKeyHysteresisDistance);
         }
-        updateProximityThreshold();
-    }
-
-    /**
-     * The near-key radius for touch correction. It follows the
-     * current key sizes, so it is recomputed with every geometry
-     * change. A padding-only change does not change key sizes,
-     * but recomputing gives the same value, so one path serves both.
-     */
-    private void updateProximityThreshold() {
-        if (mKeys == null || mKeys.length == 0) return;
-        int dimensionSum = 0;
-        for (Key key : mKeys) {
-            dimensionSum += Math.min(key.width, key.height) + key.gap;
-        }
-        mKeyDetector.setProximityThreshold((int) (dimensionSum * 1.55f / mKeys.length));
     }
 
     /**

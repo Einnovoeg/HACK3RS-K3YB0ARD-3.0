@@ -38,7 +38,8 @@ class ProximityKeyDetector extends KeyDetector {
         final int touchY = getTouchY(y);
         int primaryIndex = LatinKeyboardBaseView.NOT_A_KEY;
         int closestKey = LatinKeyboardBaseView.NOT_A_KEY;
-        int closestKeyDist = mProximityThresholdSquare + 1;
+        final int thresholdSquare = mKeyboard.getProximityThresholdSquare();
+        int closestKeyDist = thresholdSquare + 1;
         int[] distances = mDistances;
         Arrays.fill(distances, Integer.MAX_VALUE);
         int [] nearestKeyIndices = mKeyboard.getNearestKeys(touchX, touchY);
@@ -52,7 +53,7 @@ class ProximityKeyDetector extends KeyDetector {
             }
 
             if (((mProximityCorrectOn
-                    && (dist = key.squaredDistanceFrom(touchX, touchY)) < mProximityThresholdSquare)
+                    && (dist = key.squaredDistanceFrom(touchX, touchY)) < thresholdSquare)
                     || isInside)
                     && key.codes[0] > 32) {
                 // Find insertion point

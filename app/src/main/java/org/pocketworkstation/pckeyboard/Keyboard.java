@@ -173,8 +173,8 @@ public class Keyboard {
     private int mCellHeight;
     private int[][] mGridNeighbors;
     private int mProximityThreshold;
-    /** Number of key widths from current touch point to search for nearest keys. */
-    private static float SEARCH_DISTANCE = 1.8f;
+    // Number of key widths from current touch point to search for nearest keys.
+    private static final float SEARCH_DISTANCE = 1.8f;
 
     /**
      * Container for keys in the keyboard. All keys in a row are at the same Y-coordinate.
@@ -880,6 +880,8 @@ public class Keyboard {
         removeNumberRowIfNeeded();
         setEdgeFlags();
         fixAltChars(LatinIME.sKeyboardSettings.inputLocale);
+        // The first measure ran before the keys existed. Measure again now.
+        updateProximityThreshold();
         for (Key key : mKeys) {
             key.originalCodes = key.codes == null ? null : key.codes.clone();
             key.originalLabel = key.label;
@@ -945,6 +947,8 @@ public class Keyboard {
         mTotalHeight = y + mDefaultHeight;
         mLayoutColumns = columns == -1 ? column : maxColumns;
         setEdgeFlags();
+        // The popup constructor added more keys. Measure them now.
+        updateProximityThreshold();
     }
 
     private void setEdgeFlags() {
@@ -1388,8 +1392,7 @@ public class Keyboard {
         mTotalWidth = Math.round(mTotalWidth * ratio);
         mHorizontalScale = scale;
         mGridNeighbors = null;
-        final int threshold = (int) (mDefaultWidth * mHorizontalScale * SEARCH_DISTANCE);
-        mProximityThreshold = threshold * threshold;
+        updateProximityThreshold();
     }
 
     public void setKeyboardWidth(int newWidth) {
@@ -1404,8 +1407,9 @@ public class Keyboard {
         }
         mTotalWidth = newWidth;
         mGridNeighbors = null;
-        mProximityThreshold = (int) (mDefaultWidth * mHorizontalScale * SEARCH_DISTANCE);
-        mProximityThreshold *= mProximityThreshold;
+        // The shrink changed the real key widths. Measure from the keys
+        // now, not from the old one-handed scale.
+        updateProximityThreshold();
     }
 
     /**
@@ -1424,8 +1428,7 @@ public class Keyboard {
         mTotalWidth = newWidth;
         mHorizontalScale = 1f;
         mGridNeighbors = null;
-        final int threshold = (int) (mDefaultWidth * scale * SEARCH_DISTANCE);
-        mProximityThreshold = threshold * threshold;
+        updateProximityThreshold();
     }
 
     private void skipToEndOfRow(XmlResourceParser parser)
@@ -1467,9 +1470,32 @@ public class Keyboard {
             mDefaultHeight = mKeyboardHeight / mLayoutRows;
             //Log.i(TAG, "got mLayoutRows=" + mLayoutRows + ", mDefaultHeight=" + mDefaultHeight);
         }
-        mProximityThreshold = (int) (mDefaultWidth * SEARCH_DISTANCE);
-        mProximityThreshold = mProximityThreshold * mProximityThreshold; // Square it for comparison
+        updateProximityThreshold();
         a.recycle();
+    }
+
+    /**
+     * Computes the one near-key distance for this keyboard.
+     * The value is squared, because touch code compares squared distances.
+     * It uses the average key width now. So it stays right at any size,
+     * after any scale or fit change. No caller computes its own value.
+     * Keys are not all the same, so use the middle size as the average.
+     */
+    public int getProximityThresholdSquare() {
+        return mProximityThreshold;
+    }
+
+    private void updateProximityThreshold() {
+        if (mKeys == null || mKeys.isEmpty()) {
+            mProximityThreshold = 0;
+            return;
+        }
+        int dimensionSum = 0;
+        for (Key key : mKeys) {
+            dimensionSum += Math.min(key.width, key.height) + key.gap;
+        }
+        final int threshold = (int) (dimensionSum * SEARCH_DISTANCE / mKeys.size());
+        mProximityThreshold = threshold * threshold;
     }
 
     static float getDimensionOrFraction(TypedArray a, int index, int base, float defValue) {

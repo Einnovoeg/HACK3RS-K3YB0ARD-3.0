@@ -32,8 +32,6 @@ abstract class KeyDetector {
 
     protected boolean mProximityCorrectOn;
 
-    protected int mProximityThresholdSquare;
-
     public Key[] setKeyboard(Keyboard keyboard, float correctionX, float correctionY) {
         if (keyboard == null)
             throw new NullPointerException();
@@ -69,10 +67,6 @@ abstract class KeyDetector {
         return mProximityCorrectOn;
     }
 
-    public void setProximityThreshold(int threshold) {
-        mProximityThresholdSquare = threshold * threshold;
-    }
-
     /**
      * Allocates array that can hold all key indices returned by {@link #getKeyIndexAndNearbyCodes}
      * method. The maximum size of the array should be computed by {@link #getMaxNearbyKeys}.
@@ -100,7 +94,7 @@ abstract class KeyDetector {
     /**
      * Finds all possible nearby key indices around a touch event point and returns the nearest key
      * index. The algorithm to determine the nearby keys depends on the threshold set by
-     * {@link #setProximityThreshold(int)} and the mode set by
+     * {@link Keyboard#getProximityThresholdSquare()} and the mode set by
      * {@link #setProximityCorrectionEnabled(boolean)}.
      *
      * @param x The x-coordinate of a touch point
