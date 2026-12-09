@@ -64,6 +64,26 @@
             android:summary="@string/prefs_enable_recorrection_summary"
             android:title="@string/prefs_enable_recorrection" />
 
+        <org.pocketworkstation.pckeyboard.AutoSummaryListPreference android:layout="@layout/preference_hk"
+            android:defaultValue="1"
+            android:entries="@array/tap_tolerance_entries"
+            android:entryValues="@array/tap_tolerance_values"
+            android:icon="@drawable/ic_hk_glyph"
+            android:key="pref_tap_tolerance"
+            android:persistent="true"
+            android:summary="@string/summary_tap_tolerance"
+            android:title="@string/title_tap_tolerance" />
+
+        <org.pocketworkstation.pckeyboard.AutoSummaryListPreference android:layout="@layout/preference_hk"
+            android:defaultValue="60"
+            android:entries="@array/tap_settle_entries"
+            android:entryValues="@array/tap_settle_values"
+            android:icon="@drawable/ic_hk_onehand"
+            android:key="pref_tap_settle_ms"
+            android:persistent="true"
+            android:summary="@string/summary_tap_settle"
+            android:title="@string/title_tap_settle" />
+
         <CheckBoxPreference android:layout="@layout/preference_hk"
             android:defaultValue="true"
             android:icon="@drawable/ic_hk_terminal"

@@ -40,6 +40,21 @@ class ProximityKeyDetector extends KeyDetector {
     // working area
     private int[] mDistances = new int[MAX_NEARBY_KEYS];
 
+    /**
+     * Applies the "Tap precision" setting to the keyboard's near-miss radius.
+     * 0 = only the key under the finger counts, 1 = the keyboard's own radius,
+     * 2 = a wider radius that takes the nearest key for a shaky tap.
+     */
+    private static int toleranceThresholdSquare(int baseSquare) {
+        final int tolerance = LatinIME.sKeyboardSettings == null
+                ? 1 : LatinIME.sKeyboardSettings.tapTolerance;
+        if (tolerance <= 0) return 0;
+        if (tolerance == 1) return baseSquare;
+        final int base = (int) Math.sqrt(baseSquare);
+        final int wider = base * 8 / 5;
+        return wider * wider;
+    }
+
     @Override
     protected int getMaxNearbyKeys() {
         return MAX_NEARBY_KEYS;
@@ -52,7 +67,8 @@ class ProximityKeyDetector extends KeyDetector {
         final int touchY = getTouchY(y);
         int primaryIndex = LatinKeyboardBaseView.NOT_A_KEY;
         int closestKey = LatinKeyboardBaseView.NOT_A_KEY;
-        final int thresholdSquare = mKeyboard.getProximityThresholdSquare();
+        final int thresholdSquare = toleranceThresholdSquare(
+                mKeyboard.getProximityThresholdSquare());
         int closestKeyDist = thresholdSquare + 1;
         int[] distances = mDistances;
         Arrays.fill(distances, Integer.MAX_VALUE);

@@ -179,6 +179,10 @@ popup content.
   language-switch key.
 - **Quick fixes**, **Show suggestions**, **Auto-complete**, **Suggested
   punctuation**, **Autocorrect strength** and **Recorrection**.
+- **Tap precision** — how far a tap may miss a key and still count: Firm (exact
+  key only), Normal or Forgiving (nearest key).
+- **Tap lock time** — a quick tap keeps the key it lands on, so a slow lift does
+  not type the neighbour: Off, 60 ms, 120 ms or 200 ms.
 - **No autocorrect in terminals** — leaves commands alone in Termux, ConnectBot and
   similar apps.
 - **Speak keys**, **Speak whole words**, **Voice volume** and **Voice settings** —

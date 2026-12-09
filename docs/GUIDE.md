@@ -337,6 +337,12 @@ Open **Typing & prediction**.
 - **Quick fixes**, **Show suggestions**, **Auto-complete**, **Suggested
   punctuation**, **Autocorrect strength**, **Recorrection** and **Touch to correct
   words**.
+- **Tap precision**: how far a tap may miss a key and still count. **Firm**
+  accepts only the key under the finger, **Normal** adds the usual near-miss
+  help, and **Forgiving** takes the nearest key for a shaky tap.
+- **Tap lock time**: a quick tap keeps the key it lands on. A slow typist often
+  lifts the finger a little to the side, and without this the release point
+  picked the key next to it. Choose Off, 60 ms, 120 ms or 200 ms.
 - **No autocorrect in terminals**: leaves commands alone in Termux, ConnectBot
   and similar apps.
 - **Speak keys**, **Speak whole words**, **Voice volume**, **Voice settings**:

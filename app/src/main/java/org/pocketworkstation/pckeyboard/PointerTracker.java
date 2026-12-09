@@ -83,6 +83,13 @@ public class PointerTracker {
     // pressed key
     private int mPreviousKey = NOT_A_KEY;
 
+    // Key and point where the current touch started. A short tap keeps this
+    // key, so a finger that rolls a little before it lifts does not type the
+    // neighbour. See isTapSettleActive().
+    private int mDownKeyIndex = NOT_A_KEY;
+    private int mDownX;
+    private int mDownY;
+
     private static boolean sSlideKeyHack;
     private static List<Key> sSlideKeys = new ArrayList<Key>(10);
 
@@ -290,6 +297,9 @@ public class PointerTracker {
         if (DEBUG)
             debugLog("onDownEvent:", x, y);
         int keyIndex = mKeyState.onDownKey(x, y, eventTime);
+        mDownKeyIndex = keyIndex;
+        mDownX = x;
+        mDownY = y;
         mKeyboardLayoutHasBeenChanged = false;
         mKeyAlreadyProcessed = false;
         mIsRepeatableKey = false;
@@ -361,6 +371,12 @@ public class PointerTracker {
             debugLog("onMoveEvent:", x, y);
         if (mKeyAlreadyProcessed)
             return;
+        if (isTapSettleActive(eventTime) && isValidKeyIndex(mDownKeyIndex)) {
+            // Let the finger settle on the key it hit. Without this a small
+            // roll at the start of a slow tap moved the highlight, and the
+            // release then read the neighbour.
+            return;
+        }
         final KeyState keyState = mKeyState;
         int keyIndex = keyState.onMoveKey(x, y);
         final Key oldKey = getKey(keyState.getKeyIndex());
@@ -432,7 +448,13 @@ public class PointerTracker {
         if (mKeyAlreadyProcessed)
             return;
         int keyIndex = mKeyState.onUpKey(x, y);
-        if (isMinorMoveBounce(x, y, keyIndex)) {
+        if (isTapSettleActive(eventTime) && isValidKeyIndex(mDownKeyIndex)) {
+            // A quick tap belongs to the key it landed on, whatever point the
+            // finger reached before it lifted.
+            keyIndex = mDownKeyIndex;
+            x = mDownX;
+            y = mDownY;
+        } else if (isMinorMoveBounce(x, y, keyIndex)) {
             // Use previous fixed key index and coordinates.
             keyIndex = mKeyState.getKeyIndex();
             x = mKeyState.getKeyX();
@@ -456,6 +478,19 @@ public class PointerTracker {
         int keyIndex = mKeyState.getKeyIndex();
         if (isValidKeyIndex(keyIndex))
            mProxy.invalidateKey(mKeys[keyIndex]);
+    }
+
+    /**
+     * True while the current touch is still inside the "Tap lock time"
+     * setting. During this window the key under the first touch owns the tap.
+     * A value of 0 turns the lock off.
+     */
+    private boolean isTapSettleActive(long eventTime) {
+        final int settleMs = LatinIME.sKeyboardSettings == null
+                ? 0 : LatinIME.sKeyboardSettings.tapSettleMs;
+        if (settleMs <= 0) return false;
+        final long downTime = mKeyState.getDownTime();
+        return downTime > 0 && eventTime - downTime < settleMs;
     }
 
     public void repeatKey(int keyIndex) {

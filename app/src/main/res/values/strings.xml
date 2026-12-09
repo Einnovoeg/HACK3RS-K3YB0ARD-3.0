@@ -1098,6 +1098,24 @@
     <string name="title_one_handed_number_row">Number row in one-handed mode</string>
     <string name="summary_one_handed_number_row">Off gives taller letter keys; turn on to keep the 1–0 row</string>
     <string name="default_one_handed">off</string>
+    <string name="title_tap_tolerance">Tap precision</string>
+    <string name="summary_tap_tolerance">How far a tap may miss a key and still count</string>
+    <string-array name="tap_tolerance_entries">
+        <item>Firm: exact key only</item><item>Normal</item><item>Forgiving: nearest key</item>
+    </string-array>
+    <string-array name="tap_tolerance_values">
+        <item>0</item><item>1</item><item>2</item>
+    </string-array>
+
+    <string name="title_tap_settle">Tap lock time</string>
+    <string name="summary_tap_settle">A quick tap keeps the key it lands on, so a slow lift does not type the key next to it</string>
+    <string-array name="tap_settle_entries">
+        <item>Off</item><item>60 ms</item><item>120 ms</item><item>200 ms</item>
+    </string-array>
+    <string-array name="tap_settle_values">
+        <item>0</item><item>60</item><item>120</item><item>200</item>
+    </string-array>
+
     <string-array name="one_handed_entries">
         <item>Off</item><item>Left hand</item><item>Right hand</item>
     </string-array>

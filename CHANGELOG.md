@@ -9,6 +9,14 @@
   opened from the command panels or the command key of the full board, so most
   layouts had no way to reach it.
 
+### Taps stay on the key you hit
+
+- **Tap lock time** (Typing & prediction, default 60 ms): a quick tap keeps the
+  key it landed on. A slow lift that drifts a little to the side used to read
+  the neighbour key, so one press could type the wrong letter.
+- **Tap precision** (Typing & prediction): Firm accepts only the key under the
+  finger, Normal keeps the near-miss help, Forgiving takes the nearest key.
+
 ### Key labels fully visible
 
 - **Hint glyphs stay inside the key.** The alternate glyph at the top right of a

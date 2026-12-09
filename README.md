@@ -170,7 +170,7 @@ Settings are a grouped hub, searchable and previewed live:
   tracking, hints, radius, opacity, shadow depth/softness, font library and
   long-press controls.
 - **Typing & prediction** — languages, suggestions, autocorrect strength,
-  recorrection, terminal-safe mode and speech.
+  recorrection, tap precision, tap lock time, terminal-safe mode and speech.
 - **Gesture and key actions** — swipe gestures and hardware volume keys.
 - **Sounds & haptics** — audio, vibration, sound packs, mute-when-muted and preview.
 - **Tools & gamepad** — clipboard history, snippets, macros, per-app themes and

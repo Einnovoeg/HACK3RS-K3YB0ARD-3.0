@@ -101,6 +101,17 @@ public final class GlobalKeyboardSettings {
     //
     // Read by PointerTracker
     public int longpressTimeout = 400;
+    /**
+     * Milliseconds that a new touch keeps the key it landed on. A slow typist
+     * lifts the finger a little to the side; without this window the release
+     * point picked the neighbour key. 0 turns the lock off.
+     */
+    public int tapSettleMs = 60;
+    /**
+     * How far a tap may miss a key and still count: 0 exact key only,
+     * 1 normal near-miss help, 2 forgiving (takes the nearest key).
+     */
+    public int tapTolerance = 1;
     //
     // Read by LatinIMESettings
     // These are cached values for informational display, don't use for other purposes
@@ -198,6 +209,18 @@ public final class GlobalKeyboardSettings {
         addBooleanPref("pref_one_handed_number_row", new BooleanPref() {
             public void set(boolean val) { oneHandedNumberRow = val; }
             public boolean getDefault() { return false; }
+            public int getFlags() { return FLAG_PREF_NONE; }
+        });
+
+        addStringPref("pref_tap_settle_ms", new StringPref() {
+            public void set(String val) { tapSettleMs = Math.max(0, Math.min(300, parseInt(val, 60))); }
+            public String getDefault() { return "60"; }
+            public int getFlags() { return FLAG_PREF_NONE; }
+        });
+
+        addStringPref("pref_tap_tolerance", new StringPref() {
+            public void set(String val) { tapTolerance = Math.max(0, Math.min(2, parseInt(val, 1))); }
+            public String getDefault() { return "1"; }
             public int getFlags() { return FLAG_PREF_NONE; }
         });
 
