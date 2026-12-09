@@ -223,7 +223,7 @@ needed. Items without a fix are open; please report if you see them on your devi
 
 | Issue | Status | What is needed |
 | --- | --- | --- |
-| Long-press popup slide in one-handed Right mode | **Open** | Holding E and sliding to the accent strip can type the number key below the strip instead of the accented letter. Normal and Left mode were verified correct. The popup drawing and the touch handling need to agree in Right mode. |
+| Long-press popup slide in one-handed mode | **Fixed** | With the 1-0 row hidden, the accent strip opened on the key's number, so a straight slide up typed the number. The number now sits at the end of the strip and the key still shows it as a hint. |
 | Robolectric JVM test | **Open** | 61 of 62 local JVM tests pass. `KeyboardLayoutMatrixRobolectricTest.oneHandedFitsInPortraitAndLandscape` fails while Robolectric loads its native runtime library, before any app code runs. Needs a working Robolectric setup or a replacement test harness. |
 | Automatic tap tests | **Work in progress** | Taps, long-press popups and one-handed modes were checked by hand on one phone. Automatic tests for normal, Left, Right and landscape modes would catch regressions without a phone. |
 | Rotate with the keyboard open | **Work in progress** | Taps were verified after rotating and re-focusing. Taps right after a rotation with the keyboard already open were not measured. |

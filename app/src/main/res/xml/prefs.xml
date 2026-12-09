@@ -9,11 +9,7 @@
         android:key="pref_search_settings"
         android:persistent="false"
         android:summary="@string/summary_search_settings"
-        android:title="@string/title_search_settings">
-        <intent
-            android:targetPackage="org.pocketworkstation.pckeyboard"
-            android:targetClass="org.pocketworkstation.pckeyboard.SearchSettingsActivity" />
-    </Preference>
+        android:title="@string/title_search_settings" />
 
     <PreferenceCategory android:layout="@layout/preference_hk_category"
         android:key="hub_personalise"

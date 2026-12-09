@@ -9,6 +9,14 @@
   opened from the command panels or the command key of the full board, so most
   layouts had no way to reach it.
 
+### Accent strip opens on an accent
+
+- **Number no longer first in the strip.** With the 1-0 row hidden (one-handed
+  mode), a letter key kept its number in the accent strip, in the first cell.
+  That cell sits directly above the key, so a long press and a straight slide
+  up typed the number instead of the accented letter. The number now sits at
+  the end of the strip, and the key still shows it as its hint.
+
 ### Taps stay on the key you hit
 
 - **Tap lock time** (Typing & prediction, default 60 ms): a quick tap keeps the

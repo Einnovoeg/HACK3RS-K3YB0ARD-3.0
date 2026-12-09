@@ -45,6 +45,9 @@ public class LatinIMESettings extends BasePreferenceActivity {
         @Override
         protected void onPreferencesReady(@Nullable PreferenceScreen screen) {
             if (screen == null) return;
+            // Resolve the search screen against this build's own package. The XML
+            // intent named the release package, so the side-by-side build crashed.
+            linkToActivity(screen, "pref_search_settings", SearchSettingsActivity.class);
             linkToActivity(screen, "pref_screen_view", PrefScreenView.class);
             linkToActivity(screen, "pref_screen_layout", PrefScreenLayout.class);
             linkToActivity(screen, "pref_screen_keys", PrefScreenKeys.class);

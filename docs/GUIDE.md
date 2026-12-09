@@ -518,7 +518,7 @@ This list is honest, not a sales list.
 | Screen reader support for custom-drawn keys | Limited |
 | Gamepad in games that use the controller API | Not detected |
 | Font library without internet | Previews only |
-| Long-press popup slide in one-handed Right mode | Open bug: the accent strip can type the number key under it |
+| Long-press popup slide in one-handed mode | Fixed: the number no longer takes the first cell of the accent strip |
 | Automatic tap tests | Done by hand on one phone so far |
 | Device coverage | Verified on Android 16 on a Motorola moto g 2025 |
 

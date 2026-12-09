@@ -599,6 +599,15 @@ public class Keyboard {
                 popup.append(c);
             }
 
+            // A letter key's alternates often start with its number, for example
+            // "3èéêë". That digit is the number hint on the key, but in the
+            // popup it took the first cell, which sits directly above the key.
+            // A long press then opened on the number, and a straight slide up
+            // typed it instead of an accent. Keep the digit, but last.
+            if (popup.length() > 1 && Character.isDigit(popup.charAt(0))) {
+                popup.append(popup.charAt(0)).deleteCharAt(0);
+            }
+
             if (addExtra) {
                 StringBuilder extra = new StringBuilder(3 + popup.length());
                 int flags = LatinIME.sKeyboardSettings.popupKeyboardFlags;
@@ -683,7 +692,15 @@ public class Keyboard {
                 altHint = "";
                 String popup = getPopupKeyboardContent(false, false, false);
                 if (popup.length() > 0) {
+                    // The popup keeps a leading digit last, but the key still
+                    // shows that digit as its hint, so look for it first.
                     char c = popup.charAt(0);
+                    for (int i = 0; i < popup.length(); i++) {
+                        if (Character.isDigit(popup.charAt(i))) {
+                            c = popup.charAt(i);
+                            break;
+                        }
+                    }
                     if (wantAll || wantAscii && is7BitAscii(c)) {
                         altHint = Character.toString(c);
                     }
