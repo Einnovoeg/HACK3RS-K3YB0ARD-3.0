@@ -103,6 +103,20 @@ public class Main extends AppCompatActivity {
 
         TextView version = findViewById(R.id.main_version);
         version.setText(getString(R.string.auto_version));
+
+        MaterialButton github = findViewById(R.id.main_about_github);
+        github.setOnClickListener(v -> openLink("https://github.com/Einnovoeg"));
+        MaterialButton coffee = findViewById(R.id.main_about_coffee);
+        coffee.setOnClickListener(v -> openLink("https://buymeacoffee.com/einnovoeg"));
+    }
+
+    /** Opens a web link, and says so when no app on the device can take it. */
+    private void openLink(String url) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, R.string.main_link_failed, Toast.LENGTH_SHORT).show();
+        }
     }
 
     /** Scrolls the try-it-out field into view when the keyboard shrinks the window. */

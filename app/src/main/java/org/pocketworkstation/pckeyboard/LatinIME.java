@@ -485,8 +485,8 @@ public class LatinIME extends InputMethodService implements
         setNotification(mKeyboardNotification);
     }
 
-    /** Layout choices in the settings list: 0-4 are key shapes, 5 is the gamepad. */
-    private static final int LAYOUT_COUNT = 5;
+    /** Key shapes in the settings list, 0-4. The gamepad is choice 5, outside the cycle. */
+    private static final int KEY_LAYOUT_COUNT = 5;
     private static final int LAYOUT_GAMEPAD = 5;
 
     /**
@@ -496,7 +496,7 @@ public class LatinIME extends InputMethodService implements
      */
     private void updateKeyboardOptions() {
         boolean isPortrait = isPortrait();
-        mNumKeyboardModes = LAYOUT_COUNT;
+        mNumKeyboardModes = KEY_LAYOUT_COUNT;
         int choice = isPortrait ? sKeyboardSettings.keyboardModePortrait
                 : sKeyboardSettings.keyboardModeLandscape;
         int override = isPortrait ? mKeyboardModeOverridePortrait : mKeyboardModeOverrideLandscape;
@@ -511,8 +511,8 @@ public class LatinIME extends InputMethodService implements
             sKeyboardSettings.keyboardLayout = 0;
         } else {
             // A layout action cycles the key shapes and never lands on the pad.
-            choice = (choice + override) % LAYOUT_COUNT;
-            if (choice < 0) choice += LAYOUT_COUNT;
+            choice = (choice + override) % KEY_LAYOUT_COUNT;
+            if (choice < 0) choice += KEY_LAYOUT_COUNT;
             // 0-4: four-row, compact, full QWERTY, full AZERTY, full Dvorak.
             sKeyboardSettings.keyboardMode = choice >= 2 ? 2 : choice;
             sKeyboardSettings.keyboardLayout = choice >= 3 ? choice - 2 : 0;

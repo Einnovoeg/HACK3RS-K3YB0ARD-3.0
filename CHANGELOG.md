@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [3.0.0] - 2026-12-10
 
 ### Gamepad is a layout
 
@@ -14,6 +14,9 @@
 - **Pad buttons reach the app again.** The pad held on to the input connection it
   found when it opened, and that connection was already dead for the layout pad, so
   A/B/X/Y and the d-pad sent nothing. The connection is now read at every press.
+- **One tap is one step.** Every pad button sent its key down twice, once on press
+  and again on release, so a short tap on the d-pad moved two places. A press now
+  sends one key down, and the release sends the key up and nothing else.
 - **Command panel Gamepad row fixed.** The one-off pad took window focus, and a
   focused popup with no editor makes Android hide the keyboard, which closed the
   pad at once. Both pad modes now open without focus, so the row opens the pad
@@ -26,6 +29,11 @@
   a keyboard you did not pick. A **Settings** button on the pad opens **Layout &
   sizing**, where you choose another layout to type again. The one-off pad from the
   ⌘ panel keeps both buttons.
+- **The gamepad is a work in progress.** It works over a text field and it does
+  not work in a game yet: a game does not open the keyboard, so the pad never
+  appears there, and a game has no input connection for the pad's keys. The six
+  shoulder and system buttons are checked to the app window only. See the
+  "What does not work yet" list in the guide.
 
 ### One layout list per orientation
 
@@ -60,14 +68,6 @@
 - **The suggestion strip fits the screen.** A full row of short suggestions is
   squeezed to the width of the view, so the last glyph is no longer cut off.
 
-Verified on a Pixel 11 with Android 17: the hint and suggestion glyphs at the
-right edge are complete, the Gamepad layout shows the pad alone with no keys or
-suggestion strip behind it, and in landscape the pad fits the keyboard area
-without covering the app above it. Checked on a moto g 2025 with Android 16: the
-Gamepad layout opens the pad, and choosing a 5-row layout brings the keys back.
-
-## [3.0.0] - 2026-12-09
-
 ### Hit-testing fixes
 
 - **Tap position** — taps landed shifted by the keyboard padding, so a tap on
@@ -80,19 +80,10 @@ Gamepad layout opens the pad, and choosing a 5-row layout brings the keys back.
 - **Draw-time fit removed** — width fitting now runs only in `onSizeChanged`,
   before draw. The settings preview still fits through the same path.
 
-Verified on device in normal, one-handed Left, one-handed Right and landscape
-modes. Taps at true key centres read back consistently, and the long-press
-popup slide selects the intended accent.
-
 ### Hover tips
 
 - Main setup and font-library controls now carry hover tips for pointer and
   stylus use.
-
-## [3.0.0] - 2026-12-07
-
-First public 3.0.0 build. Every settings screen, tool screen and theme picker was
-walked on device, and the issues found in that pass are fixed here.
 
 ### Fixes
 
@@ -132,15 +123,4 @@ walked on device, and the issues found in that pass are fixed here.
 - Clipboard history, snippets, macros, learned words and Appearance Studio photos
   remain excluded from cloud backup and device transfer.
 
-### Verification
 
-- `:app:assembleRelease` and `:app:lintRelease` pass; lint reports no runtime
-  errors for the app code (translation-coverage notes remain for partially
-  translated locales).
-- 61 of 62 JVM tests pass. The remaining one,
-  `KeyboardLayoutMatrixRobolectricTest.oneHandedFitsInPortraitAndLandscape`,
-  fails before running any app code because Robolectric's native runtime library
-  cannot load on the build machine.
-- All twelve settings/tool screens, the nested Appearance Studio, Key Customize,
-  Font Library, theme picker and search results were opened on a moto g 2025
-  running Android 16 with no crashes logged.

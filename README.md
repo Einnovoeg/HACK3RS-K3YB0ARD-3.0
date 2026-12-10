@@ -146,12 +146,14 @@ See [DEPENDENCIES.md](DEPENDENCIES.md) for the full dependency and version list.
 - **Gesture typing is not included** — this is a precision keyboard, not a
   swipe-typing keyboard.
 - **Height:** drag the top edge of the keyboard, or use Settings → Keyboard height.
-- **Gamepad:** choose **Gamepad** in Settings → Layout, for portrait or
-  landscape. The controller takes the place of the keys, and the keys are not
-  visible behind it. The **Settings** button on the pad opens Layout & sizing,
-  where you choose another layout to type again. In landscape the pad is built
-  smaller, so it stays inside the keyboard area. Every button sends a real
-  `KEYCODE_BUTTON_*` / `KEYCODE_DPAD_*` event.
+- **Gamepad (work in progress):** choose **Gamepad** in Settings → Layout, for
+  portrait or landscape. The controller takes the place of the keys, and the keys
+  are not visible behind it. The **Settings** button on the pad opens Layout &
+  sizing, where you choose another layout to type again. In landscape the pad is
+  built smaller, so it stays inside the keyboard area. Every button sends a real
+  `KEYCODE_BUTTON_*` / `KEYCODE_DPAD_*` event. It works over a text field only: a
+  game does not open the keyboard, so the pad cannot reach a game yet. The list
+  of what does not work is in [docs/GUIDE.md](docs/GUIDE.md).
 
 The complete settings reference is in [docs/SETTINGS.md](docs/SETTINGS.md). The
 full user guide — every screen, every option, what is new in 3.0 and what is

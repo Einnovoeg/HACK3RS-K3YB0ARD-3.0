@@ -216,6 +216,9 @@ Set **Layout & sizing → Keyboard mode, portrait or landscape** to **Gamepad** 
 open the panel over the keys, or tap the ⌘ key on the bottom row and choose
 **Gamepad**. Every button sends a real controller key event.
 
+The gamepad is a work in progress. It needs a text field to show, so it does not
+work in a game yet. The guide lists what does not work.
+
 ## Advanced
 
 - **Fullscreen in landscape**, **Force keyboard on**, **Keyboard notification** and

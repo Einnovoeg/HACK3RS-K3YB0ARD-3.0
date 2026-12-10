@@ -784,10 +784,17 @@
     <string name="tip_main_set_ime">Choose this keyboard as the current input method</string>
     <string name="tip_main_settings">Open keyboard settings</string>
     <string name="tip_main_input_lang">Choose input languages and layouts</string>
+    <string name="tip_main_github">Open the developer\'s GitHub page</string>
+    <string name="tip_main_coffee">Open the Buy Me a Coffee page</string>
     <string name="tip_font_preview">Show a large preview of this typeface</string>
     <string name="tip_font_download">Download this typeface to this device</string>
     <string name="tip_font_remove">Delete the downloaded typeface from this device</string>
     <string name="main_personalize_title">Make it yours</string>
+    <string name="main_about_title">About</string>
+    <string name="main_about_body">HACK3RS K3YB0ARD 3.0.0 is a fork of Hacker\'s Keyboard by Klaus Weidner and contributors. This app is not affiliated with, endorsed by, or supported by the original project.</string>
+    <string name="main_about_github">GitHub</string>
+    <string name="main_about_coffee">Buy Me a Coffee</string>
+    <string name="main_link_failed">No app on this device can open the link</string>
     <string name="main_try_title">Try it out</string>
     <string name="main_try_hint">Type here to test the keyboard</string>
     <string name="main_no_settings_activity">No input method settings screen is available on this device.</string>

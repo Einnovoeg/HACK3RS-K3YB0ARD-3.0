@@ -448,7 +448,24 @@ Every button sends a real `KEYCODE_BUTTON_*` or `KEYCODE_DPAD_*` event through t
 input connection. You can choose the glyph set (Xbox, Switch, PlayStation), the
 pad theme, the pad background, and swap the pad to the left or right side.
 
-Known limit: games that read the physical controller API will not see this pad.
+**Work in progress.** The pad works over a text field. It does not work in a game
+yet:
+
+- A game does not open the keyboard, so the pad never appears over a game. The pad
+  lives on the keyboard window, and Android shows that window only for an app with
+  a text field.
+- The pad sends its keys through the input connection that Android gives the
+  keyboard for a text field. With no text field there is no connection, so no
+  button can send a key.
+- A text field reacts to A, B, X, Y and the d-pad. It ignores SELECT, START, LT,
+  RT, LB and RB, so those six buttons are only seen to arrive at the app window,
+  not in a game.
+- Games that read the physical controller API do not see this pad.
+- **Back** on the one-off pad hides the keyboard with it.
+
+To finish the gamepad, the pad must float over the game instead of sitting on the
+keyboard, and something must send keys to the app in front, such as an
+accessibility service. Both need a permission the app does not ask for now.
 
 ---
 
@@ -514,8 +531,6 @@ Clear the app's storage to reset settings, then set the keyboard up again.
 
 ## What does not work yet
 
-This list is honest, not a sales list.
-
 | Area | Status |
 | --- | --- |
 | Gesture typing / swipe decoding | Not implemented |
@@ -523,12 +538,15 @@ This list is honest, not a sales list.
 | Translations of newer 3.0 settings | Incomplete |
 | Tablet and foldable layouts | Only basic tuning |
 | Screen reader support for custom-drawn keys | Limited |
+| Gamepad in a game | Work in progress: a game does not open the keyboard, so the pad does not appear |
+| Gamepad SELECT, START, LT, RT, LB and RB | Seen to arrive at an app with a text field only, never in a game |
 | Gamepad in games that use the controller API | Not detected |
 | Font library without internet | Previews only |
 | Long-press popup slide in one-handed mode | Fixed: the number no longer takes the first cell of the accent strip |
-| Automatic tap tests | Done by hand on one phone so far |
-| Device coverage | Verified on Android 16 on a Motorola moto g 2025 |
+| Automatic tap tests | Done by hand on two phones so far |
+| Device coverage | Verified on a Motorola moto g 2025 with Android 16 and a Pixel 11 with Android 17 |
 
-Found a bug or want to help? Open an issue with your device, Android version,
-steps to reproduce, and what you expected. Pull requests are welcome, especially
-for translations, dictionaries, accessibility and the open bug above.
+Report bugs and send fixes on GitHub:
+<https://github.com/Einnovoeg/HACK3RS-K3YB0ARD-3.0/issues>. Include the device,
+the Android version, the steps to reproduce and the expected result. Help is
+needed most for translations, dictionaries and accessibility.

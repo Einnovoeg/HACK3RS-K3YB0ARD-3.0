@@ -5,12 +5,16 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.ColorFilter;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Rect;
+import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.SystemClock;
@@ -170,33 +174,26 @@ public class GamepadPanel {
             dismiss();
             return;
         }
-        show(ime, anchor, false, 1f);
+        build(ime, anchor, false, 1f);
     }
 
     /**
-     * Opens the pad for the gamepad keyboard layout. The window must not take focus:
-     * a focused window without an editor makes the system hide the keyboard at once.
-     * The pad takes the whole keyboard area, the keys under it are drawn transparent,
-     * and the pad carries no close button: it has a Settings button instead, because
-     * the layout is changed where it was chosen.
+     * Opens the pad as the gamepad keyboard layout. It fills the keyboard area and its
+     * only button is Settings, because the layout is changed where it was chosen.
      */
     public static void showAsLayout(final LatinIME ime, View anchor) {
-        if (isShowing()) {
-            dismiss();
-        }
-        show(ime, anchor, true, 1f);
+        dismiss();
+        build(ime, anchor, true, 1f);
     }
 
     /**
      * Builds and shows the pad.
      *
-     * @param asLayout true when the pad is the chosen keyboard layout: it then fills
-     *                 the keyboard area, hides the keys behind it, does not take
-     *                 focus and drops the close and back-to-keyboard buttons
-     * @param scale    size factor below 1 when the pad must fit a short keyboard
-     *                 area, as in landscape
+     * @param asLayout true for the gamepad layout: fill the keyboard area, hide the
+     *                 keys, drop the close and back-to-keyboard buttons
+     * @param scale    size factor below 1 when the area is short, as in landscape
      */
-    private static void show(final LatinIME ime, View anchor, boolean asLayout, float scale) {
+    private static void build(final LatinIME ime, View anchor, boolean asLayout, float scale) {
         final Context context = ime;
         final float density = context.getResources().getDisplayMetrics().density * scale;
         final int theme = resolvedTheme(context);
@@ -217,20 +214,7 @@ public class GamepadPanel {
         final float corner = asLayout ? 0f : 16 * density;
 
         FrameLayout frame = new FrameLayout(context);
-        GradientDrawable panel = new GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM, new int[]{plateColor, plateColor});
-        panel.setCornerRadius(corner);
-        panel.setStroke(Math.max(1, (int) density), strokeColor);
-        if (hasArt) {
-            // Art is painted by a drawable that reports no intrinsic size: a plain
-            // bitmap drawable would make the wrapped popup measure screen-height.
-            android.graphics.drawable.Drawable art =
-                    context.getDrawable(BackgroundImages.DRAWABLES[bgIndex]);
-            frame.setBackground(new ArtPlate(art, plateColor, corner,
-                    Math.max(1, (int) density), strokeColor));
-        } else {
-            frame.setBackground(panel);
-        }
+        frame.setBackground(plate(context, density, corner, plateColor, strokeColor, bgIndex));
 
         LinearLayout root = new LinearLayout(context);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -242,20 +226,14 @@ public class GamepadPanel {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.CENTER_VERTICAL));
 
-        // The pad never takes window focus. A focused popup without an editor makes
-        // the system hide the keyboard at once, and that closes the pad with it (Back
-        // then reaches the app, which hides the keyboard and the pad goes as well).
         Konami.sOnComplete = () -> celebrate(frame, density, anchor);
         Konami.reset();
-
-        // The connection is read at each press, never kept: a pad that stays open across
-        // a focus change would otherwise send into a dead connection.
 
         // --- header: title on the one-off pad, one action button on the right ---
         // The one-off pad closes from here. The layout pad has no close button, so a
         // stray tap cannot change the layout the user picked; its Settings button is
         // the only way out, and it opens the screen where the layout is chosen.
-        final int headerHeight = dp(asLayout ? 38 : 40, density);
+        final int headerHeight = dp(40, density);
         LinearLayout header = new LinearLayout(context);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(asLayout ? Gravity.END : Gravity.CENTER_VERTICAL);
@@ -272,7 +250,6 @@ public class GamepadPanel {
                 textColor, strokeColor, density);
         action.setTextSize(12);
         action.setOnPress(() -> {
-            playFeedback(anchor);
             if (asLayout) {
                 openLayoutSettings(context);
             } else {
@@ -290,10 +267,10 @@ public class GamepadPanel {
         triggerRow.setGravity(Gravity.CENTER);
         GamepadButton lt = new GamepadButton(context, triggerLabel(set, false), keyColor,
                 pressedColor, textColor, strokeColor, density);
-        lt.setOnPress(() -> sendKey(ime, CODE_L2, true), () -> sendKey(ime, CODE_L2, false));
+        lt.setOnPress(() -> pressKey(ime, CODE_L2), () -> releaseKey(ime, CODE_L2));
         GamepadButton rt = new GamepadButton(context, triggerLabel(set, true), keyColor,
                 pressedColor, textColor, strokeColor, density);
-        rt.setOnPress(() -> sendKey(ime, CODE_R2, true), () -> sendKey(ime, CODE_R2, false));
+        rt.setOnPress(() -> pressKey(ime, CODE_R2), () -> releaseKey(ime, CODE_R2));
         triggerRow.addView(lt, cellParams(density));
         triggerRow.addView(rt, cellParams(density));
         root.addView(triggerRow);
@@ -304,10 +281,10 @@ public class GamepadPanel {
         bumperRow.setGravity(Gravity.CENTER);
         GamepadButton lb = new GamepadButton(context, shoulderLabel(set, false), keyColor,
                 pressedColor, textColor, strokeColor, density);
-        lb.setOnPress(() -> sendKey(ime, CODE_L1, false), null);
+        lb.setOnPress(() -> pressKey(ime, CODE_L1), () -> releaseKey(ime, CODE_L1));
         GamepadButton rb = new GamepadButton(context, shoulderLabel(set, true), keyColor,
                 pressedColor, textColor, strokeColor, density);
-        rb.setOnPress(() -> sendKey(ime, CODE_R1, false), null);
+        rb.setOnPress(() -> pressKey(ime, CODE_R1), () -> releaseKey(ime, CODE_R1));
         bumperRow.addView(lb, cellParams(density));
         bumperRow.addView(rb, cellParams(density));
         root.addView(bumperRow);
@@ -334,10 +311,12 @@ public class GamepadPanel {
         systemRow.setGravity(Gravity.CENTER);
         GamepadButton select = new GamepadButton(context, "SELECT", keyColor, pressedColor,
                 textColor, strokeColor, density);
-        select.setOnPress(() -> sendKey(ime, KeyEvent.KEYCODE_BUTTON_SELECT, false), null);
+        select.setOnPress(() -> pressKey(ime, KeyEvent.KEYCODE_BUTTON_SELECT),
+                () -> releaseKey(ime, KeyEvent.KEYCODE_BUTTON_SELECT));
         GamepadButton start = new GamepadButton(context, "START", keyColor, pressedColor,
                 textColor, strokeColor, density);
-        start.setOnPress(() -> sendKey(ime, KeyEvent.KEYCODE_BUTTON_START, false), null);
+        start.setOnPress(() -> pressKey(ime, KeyEvent.KEYCODE_BUTTON_START),
+                () -> releaseKey(ime, KeyEvent.KEYCODE_BUTTON_START));
         systemRow.addView(select, cellParams(density));
         systemRow.addView(start, cellParams(density));
         root.addView(systemRow);
@@ -348,10 +327,7 @@ public class GamepadPanel {
                     "Back to keyboard", keyColor, pressedColor, textColor, strokeColor,
                     density);
             backToKeyboard.setTextSize(12);
-            backToKeyboard.setOnPress(() -> {
-                playFeedback(anchor);
-                dismiss();
-            }, null);
+            backToKeyboard.setOnPress(GamepadPanel::dismiss, null);
             LinearLayout.LayoutParams backParams = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, dp(42, density));
             int backMargin = dp(4, density);
@@ -374,10 +350,9 @@ public class GamepadPanel {
             frame.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
                     View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
             final int content = frame.getMeasuredHeight();
-            final float smaller = Math.min(scale,
-                    Math.max(MIN_SCALE, scale * available / content));
+            final float smaller = Math.max(MIN_SCALE, scale * available / (float) content);
             if (content > available && smaller < scale) {
-                show(ime, anchor, true, smaller);
+                build(ime, anchor, true, smaller);
                 return;
             }
             // A shorter pad fills the area, so the plate covers the keys exactly. A
@@ -386,10 +361,12 @@ public class GamepadPanel {
             frame.setMinimumHeight(available);
         }
 
+        // Never focusable: a focused popup with no editor makes the system hide the
+        // keyboard at once, and that closes the pad with it.
         final PopupWindow window = new PopupWindow(frame,
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
                 false);
-        window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+        window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         // A tap outside the layout pad must not close it: the keyboard would flash
         // back under a layout the user did not change.
         window.setOutsideTouchable(!asLayout);
@@ -400,12 +377,13 @@ public class GamepadPanel {
             sWindow = null;
             Konami.reset();
             Konami.sOnComplete = null;
-            if (asLayout) {
-                // The keys come back as soon as the pad goes away.
-                anchor.setAlpha(1f);
-            }
+            // The keys the gamepad layout hid come back with the pad gone. Alpha is
+            // already 1 in the other mode, so this needs no test.
+            anchor.setAlpha(1f);
         });
         if (asLayout) {
+            // The keys stay in the window so the app keeps its size, but no part of
+            // them may show behind the pad.
             anchor.setAlpha(0f);
         }
         sWindow = window;
@@ -416,9 +394,7 @@ public class GamepadPanel {
             // and the keys hidden for the layout must come back.
             Log.e("GamepadPanel", "pad could not open", e);
             sWindow = null;
-            if (asLayout) {
-                anchor.setAlpha(1f);
-            }
+            anchor.setAlpha(1f);
         }
     }
 
@@ -437,16 +413,7 @@ public class GamepadPanel {
         final int plateColor = hasArt ? ((panelColor & 0x00FFFFFF) | 0xB4000000) : panelColor;
 
         FrameLayout frame = new FrameLayout(context);
-        GradientDrawable panel = new GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM, new int[]{plateColor, plateColor});
-        panel.setCornerRadius(16 * density);
-        panel.setStroke(Math.max(1, (int) density), strokeColor);
-        if (hasArt) {
-            frame.setBackground(new ArtPlate(context.getDrawable(BackgroundImages.DRAWABLES[bgIndex]),
-                    plateColor, 16 * density, Math.max(1, (int) density), strokeColor));
-        } else {
-            frame.setBackground(panel);
-        }
+        frame.setBackground(plate(context, density, 16 * density, plateColor, strokeColor, bgIndex));
 
         LinearLayout root = new LinearLayout(context);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -495,8 +462,6 @@ public class GamepadPanel {
 
         frame.addView(root, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        frame.setClickable(false);
-        frame.setFocusable(false);
         return frame;
     }
 
@@ -567,18 +532,18 @@ public class GamepadPanel {
                 if (pressed.length == 2) {
                     // diagonals: press both directions, release together
                     button.setOnPress(() -> {
-                        sendKey(ime, pressed[0], true);
-                        sendKey(ime, pressed[1], true);
+                        pressKey(ime, pressed[0]);
+                        pressKey(ime, pressed[1]);
                     }, () -> {
-                        sendKey(ime, pressed[1], false);
-                        sendKey(ime, pressed[0], false);
+                        releaseKey(ime, pressed[1]);
+                        releaseKey(ime, pressed[0]);
                     });
                 } else if (pressed.length == 1) {
                     final int code = pressed[0];
                     button.setOnPress(() -> {
                         Konami.onKey(code);
-                        sendKey(ime, code, true);
-                    }, () -> sendKey(ime, code, false));
+                        pressKey(ime, code);
+                    }, () -> releaseKey(ime, code));
                 }
                 line.addView(button, new LinearLayout.LayoutParams(dp(52, density), dp(52, density)));
             }
@@ -617,8 +582,8 @@ public class GamepadPanel {
                 button.setTextSize(18);
                 button.setOnPress(() -> {
                     if (pos <= 1) Konami.onKey(glyph);
-                    sendKey(ime, code, false);
-                }, null);
+                    pressKey(ime, code);
+                }, () -> releaseKey(ime, code));
                 line.addView(button, new LinearLayout.LayoutParams(dp(52, density), dp(52, density)));
             }
             grid.addView(line);
@@ -626,8 +591,14 @@ public class GamepadPanel {
         return grid;
     }
 
-    private static void sendKey(LatinIME ime, int code, boolean held) {
-        final InputConnection ic = ime == null ? null : ime.getCurrentInputConnection();
+    /**
+     * Presses one pad button. One press is one key DOWN, so a short tap moves one
+     * step and a long press holds the key down. The connection is read here, at the
+     * press, and never kept: a pad that stays open across a focus change would
+     * otherwise send into a dead one.
+     */
+    private static void pressKey(LatinIME ime, int code) {
+        final InputConnection ic = connection(ime);
         if (ic == null) return;
         ic.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, code));
         // Face buttons also type their letter, so the panel is usable in text fields.
@@ -635,9 +606,17 @@ public class GamepadPanel {
         if (typed != null) {
             ic.commitText(typed, 1);
         }
-        if (!held) {
-            ic.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, code));
-        }
+    }
+
+    /** Lifts one pad button. It sends the key UP and nothing else. */
+    private static void releaseKey(LatinIME ime, int code) {
+        final InputConnection ic = connection(ime);
+        if (ic == null) return;
+        ic.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, code));
+    }
+
+    private static InputConnection connection(LatinIME ime) {
+        return ime == null ? null : ime.getCurrentInputConnection();
     }
 
     private static String letterFor(int code) {
@@ -652,6 +631,24 @@ public class GamepadPanel {
 
     private static int dp(int value, float density) {
         return Math.round(value * density);
+    }
+
+    /**
+     * Panel behind the pad: the chosen art under a scrim, or a plain plate when no art
+     * is picked. The art drawable reports no intrinsic size on purpose: a plain bitmap
+     * drawable would make the wrapped popup measure screen-height.
+     */
+    private static Drawable plate(Context context, float density,
+            float corner, int plateColor, int strokeColor, int bgIndex) {
+        if (bgIndex > 0) {
+            return new ArtPlate(context.getDrawable(BackgroundImages.DRAWABLES[bgIndex]),
+                    plateColor, corner, Math.max(1, (int) density), strokeColor);
+        }
+        GradientDrawable panel = new GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM, new int[]{plateColor, plateColor});
+        panel.setCornerRadius(corner);
+        panel.setStroke(Math.max(1, (int) density), strokeColor);
+        return panel;
     }
 
     /**
@@ -679,8 +676,8 @@ public class GamepadPanel {
     }
 
     /** Rounded art plate with a scrim, reporting no intrinsic size. */
-    private static class ArtPlate extends android.graphics.drawable.Drawable {
-        private final android.graphics.drawable.Drawable mArt;
+    private static class ArtPlate extends Drawable {
+        private final Drawable mArt;
         private final int mScrim;
         private final int mStroke;
         private final int mStrokeWidth;
@@ -688,7 +685,7 @@ public class GamepadPanel {
         private final Paint mPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path mPath = new Path();
 
-        ArtPlate(android.graphics.drawable.Drawable art, int scrim, float radius,
+        ArtPlate(Drawable art, int scrim, float radius,
                 int strokeWidth, int stroke) {
             mArt = art;
             mScrim = scrim;
@@ -704,7 +701,7 @@ public class GamepadPanel {
         public void draw(Canvas canvas) {
             Rect bounds = getBounds();
             mPath.reset();
-            mPath.addRoundRect(new android.graphics.RectF(bounds), mRadius, mRadius,
+            mPath.addRoundRect(new RectF(bounds), mRadius, mRadius,
                     Path.Direction.CW);
             canvas.save();
             canvas.clipPath(mPath);
@@ -718,7 +715,7 @@ public class GamepadPanel {
         }
 
         @Override public void setAlpha(int alpha) { mPaint.setAlpha(alpha); }
-        @Override public void setColorFilter(android.graphics.ColorFilter filter) { }
+        @Override public void setColorFilter(ColorFilter filter) { }
         @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
         @Override public int getIntrinsicWidth() { return -1; }
         @Override public int getIntrinsicHeight() { return -1; }
