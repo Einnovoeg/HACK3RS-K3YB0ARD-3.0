@@ -151,8 +151,7 @@ See [DEPENDENCIES.md](DEPENDENCIES.md) for the full dependency and version list.
   visible behind it. The **Settings** button on the pad opens Layout & sizing,
   where you choose another layout to type again. In landscape the pad is built
   smaller, so it stays inside the keyboard area. Every button sends a real
-  `KEYCODE_BUTTON_*` / `KEYCODE_DPAD_*` event. Enter ↑ ↑ ↓ ↓ ← → ← → B A for a
-  surprise.
+  `KEYCODE_BUTTON_*` / `KEYCODE_DPAD_*` event.
 
 The complete settings reference is in [docs/SETTINGS.md](docs/SETTINGS.md). The
 full user guide — every screen, every option, what is new in 3.0 and what is
@@ -264,8 +263,6 @@ This project is a derivative work. Full credit and licence texts are in
   family. Font files are downloaded only when the user requests them.
 - **Mechvibes key-click samples** — Copyright Hải Nguyễn and Mechvibes contributors,
   MIT License, <https://github.com/hainguyents13/mechvibes>.
-- The Konami code is a cultural reference; the Hackerman title card is an original,
-  non-infringing tribute drawn in code. No film footage or audio is used.
 - Background artwork, icons and the custom Material UI in this fork are original
   project assets unless a third-party notice says otherwise.
 

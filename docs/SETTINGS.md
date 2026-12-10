@@ -214,8 +214,7 @@ theme, pad background and left/right side swap, with a live pad preview.
 
 Set **Layout & sizing → Keyboard mode, portrait or landscape** to **Gamepad** to
 open the panel over the keys, or tap the ⌘ key on the bottom row and choose
-**Gamepad**. Every button sends a real controller key event. Enter
-↑ ↑ ↓ ↓ ← → ← → B A for the hidden Hackerman title card.
+**Gamepad**. Every button sends a real controller key event.
 
 ## Advanced
 

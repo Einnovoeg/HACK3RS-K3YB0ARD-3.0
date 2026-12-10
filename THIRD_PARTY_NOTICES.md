@@ -25,7 +25,6 @@ under the licences listed here.
 | Unicode emoji data | Offline emoji catalogue and English search keywords in `app/src/main/assets/emoji.tsv` | Unicode License v3. Copyright (c) 1991-2026 Unicode, Inc. Full text: [third_party/UNICODE-LICENSE.txt](third_party/UNICODE-LICENSE.txt). |
 | Background artwork, app icon and custom UI | Original project artwork drawn or generated for this fork | Copyright 2026 HACK3RS K3YB0ARD contributors, Apache License 2.0, unless a separate notice applies. |
 | [FrequencyWords](https://github.com/hermitdave/FrequencyWords) English list | `dictionaries/en_frequency.txt` and the generated `app/src/main/res/raw/main.dict` | Content licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Copyright (c) 2016 Hermit Dave. Derived from the OpenSubtitles2018 corpus. FrequencyWords' own generator code is MIT; this project's `dictgen/build_dictionary.py` is Apache 2.0. |
-| Konami code / Hackerman title card | Cultural reference and an original code-drawn tribute | No film footage, audio or third-party artwork is included. |
 
 The font catalogue includes Space Mono, Bebas Neue, Anton, Press Start 2P,
 VT323, Righteous, Russo One, Pacifico, Lobster, Audiowide, Archivo Black,
