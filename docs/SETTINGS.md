@@ -14,7 +14,7 @@ live miniature of the real keyboard.
 | Screen | What lives there |
 | --- | --- |
 | Theme & background | Themes, Appearance Studio photo palettes, background art, background animations with speed and intensity, dimming, key-press accents and RGB lighting. |
-| Layout & sizing | Portrait/landscape keyboard mode and height, QWERTY/AZERTY/Dvorak, one-handed mode, label/suggestion scaling, fifth-row height, settings and voice keys. |
+| Layout & sizing | Portrait/landscape keyboard shape and letter layout, height, one-handed mode, label/suggestion scaling, fifth-row height, settings and voice keys. |
 | Keys & remapping | Per-layer key remapping, key glyph/style/colour/font, the downloadable font library, bold and tracking, hints, radius, opacity, shadow and shadow softness, key behaviour and long-press controls. |
 | Typing & prediction | Input languages, suggestions, autocorrect strength, recorrection, terminal-safe typing and speech. |
 | Gesture and key actions | Swipe gestures and hardware volume-key actions. |
@@ -105,9 +105,9 @@ image, animation, dimming and key styling as they change.
 
 ## Layout & sizing
 
-- **Keyboard mode, portrait / landscape** — Full (five rows), Compact, Phone or the
-  symbols layout per orientation.
-- **Keyboard layout** — QWERTY, AZERTY or Dvorak for the five-row layout.
+- **Keyboard mode, portrait / landscape** — one list per orientation: 4-row
+  Gingerbread, 5-row compact, 5-row full QWERTY, 5-row full AZERTY, 5-row full
+  Dvorak, Gamepad.
 - **One-handed mode** — Off, left or right. The key grid keeps 88% of the screen
   width and sits against the chosen edge, with the freed side left clear for the
   thumb. Letter boards remove the 1–0 row by default and redistribute that height
@@ -212,9 +212,10 @@ Clipboard history, text snippets, macros and per-app theme rules are stored loca
 in the app's private storage. Gamepad appearance controls choose the glyph set, pad
 theme, pad background and left/right side swap, with a live pad preview.
 
-Tap the ⌘ key on the bottom row, then **Gamepad** to open the panel. Every button
-sends a real controller key event. Enter ↑ ↑ ↓ ↓ ← → ← → B A for the hidden
-Hackerman title card.
+Set **Layout & sizing → Keyboard mode, portrait or landscape** to **Gamepad** to
+open the panel over the keys, or tap the ⌘ key on the bottom row and choose
+**Gamepad**. Every button sends a real controller key event. Enter
+↑ ↑ ↓ ↓ ← → ← → B A for the hidden Hackerman title card.
 
 ## Advanced
 

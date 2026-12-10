@@ -485,26 +485,40 @@ public class LatinIME extends InputMethodService implements
         setNotification(mKeyboardNotification);
     }
 
-    private int getKeyboardModeNum(int origMode, int override) {
-        if (mNumKeyboardModes == 2 && origMode == 2) origMode = 1; // skip "compact". FIXME!
-        int num = (origMode + override) % mNumKeyboardModes;
-        if (mNumKeyboardModes == 2 && num == 1) num = 2; // skip "compact". FIXME!
-        return num;
-    }
-    
+    /** Layout choices in the settings list: 0-4 are key shapes, 5 is the gamepad. */
+    private static final int LAYOUT_COUNT = 5;
+    private static final int LAYOUT_GAMEPAD = 5;
+
+    /**
+     * Turns the chosen layout into a key shape and a letter arrangement. Portrait
+     * and landscape share one list, so a full board also picks QWERTY, AZERTY or
+     * Dvorak, and the last choice shows the gamepad instead of keys.
+     */
     private void updateKeyboardOptions() {
-        //Log.i(TAG, "setFullKeyboardOptions " + fullInPortrait + " " + heightPercentPortrait + " " + heightPercentLandscape);
         boolean isPortrait = isPortrait();
-        int kbMode;
-        mNumKeyboardModes = sKeyboardSettings.compactModeEnabled ? 3 : 2; // FIXME!
-        if (isPortrait) {
-            kbMode = getKeyboardModeNum(sKeyboardSettings.keyboardModePortrait, mKeyboardModeOverridePortrait);
+        mNumKeyboardModes = LAYOUT_COUNT;
+        int choice = isPortrait ? sKeyboardSettings.keyboardModePortrait
+                : sKeyboardSettings.keyboardModeLandscape;
+        int override = isPortrait ? mKeyboardModeOverridePortrait : mKeyboardModeOverrideLandscape;
+        if (choice < 0 || choice > LAYOUT_GAMEPAD) {
+            choice = 0;
+        }
+        sKeyboardSettings.gamepadLayout = choice == LAYOUT_GAMEPAD;
+        if (sKeyboardSettings.gamepadLayout) {
+            // The pad takes the place of the keys. Keep the full board behind it as a
+            // fallback for the window size, and for the moment before the pad opens.
+            sKeyboardSettings.keyboardMode = 2;
+            sKeyboardSettings.keyboardLayout = 0;
         } else {
-            kbMode = getKeyboardModeNum(sKeyboardSettings.keyboardModeLandscape, mKeyboardModeOverrideLandscape);
+            // A layout action cycles the key shapes and never lands on the pad.
+            choice = (choice + override) % LAYOUT_COUNT;
+            if (choice < 0) choice += LAYOUT_COUNT;
+            // 0-4: four-row, compact, full QWERTY, full AZERTY, full Dvorak.
+            sKeyboardSettings.keyboardMode = choice >= 2 ? 2 : choice;
+            sKeyboardSettings.keyboardLayout = choice >= 3 ? choice - 2 : 0;
         }
         // Convert overall keyboard height to per-row percentage
         int screenHeightPercent = isPortrait ? mHeightPortrait : mHeightLandscape;
-        LatinIME.sKeyboardSettings.keyboardMode = kbMode;
         LatinIME.sKeyboardSettings.keyboardHeightPercent = (float) screenHeightPercent;
     }
 
@@ -1050,6 +1064,32 @@ public class LatinIME extends InputMethodService implements
         // If we just entered a text field, maybe it has some old text that
         // requires correction
         checkReCorrectionOnStart();
+
+        if (sKeyboardSettings.gamepadLayout) {
+            showGamepadLayout();
+        }
+    }
+
+    /**
+     * The gamepad layout: once the keyboard is up, the pad stands in for the keys.
+     * The keys stay in the input view so that the app keeps its size and the window
+     * keeps its height, but they are drawn fully transparent, so nothing shows behind
+     * the pad. Choosing another layout in Settings brings the keys back.
+     */
+    private void showGamepadLayout() {
+        final LatinKeyboardView view = mKeyboardSwitcher.getInputView();
+        if (view == null) return;
+        // The pad takes the keyboard space, so the suggestion strip goes away too.
+        setCandidatesViewShownInternal(false, false);
+        view.postDelayed(new Runnable() {
+            public void run() {
+                LatinKeyboardView live = mKeyboardSwitcher.getInputView();
+                if (live != null && sKeyboardSettings.gamepadLayout
+                        && !GamepadPanel.isShowing()) {
+                    GamepadPanel.showAsLayout(LatinIME.this, live);
+                }
+            }
+        }, 150);
     }
 
     private boolean shouldShowVoiceButton(EditorInfo attribute) {
@@ -1103,6 +1143,8 @@ public class LatinIME extends InputMethodService implements
     @Override
     public void onFinishInputView(boolean finishingInput) {
         super.onFinishInputView(finishingInput);
+        // A pad left on screen would float over the next app.
+        GamepadPanel.dismiss();
         // Remove penging messages related to update suggestions
         mHandler.removeMessages(MSG_UPDATE_SUGGESTIONS);
         mHandler.removeMessages(MSG_UPDATE_OLD_SUGGESTIONS);
@@ -1281,8 +1323,14 @@ public class LatinIME extends InputMethodService implements
 //                " mPredicting=" + mPredicting
 //                );
         // TODO: Remove this if we support candidates with hard keyboard
+        // The gamepad layout has no keys and no suggestion strip: the pad covers the
+        // whole keyboard area, and a strip left above it would look like a second
+        // keyboard.
+        boolean gamepadLayout = sKeyboardSettings != null
+                && sKeyboardSettings.gamepadLayout;
         boolean visible = shown
         && onEvaluateInputViewShown()
+        && !gamepadLayout
         && mKeyboardSwitcher.getInputView() != null
         && isPredictionOn()
         && (needsInputViewShown
@@ -3295,6 +3343,13 @@ public class LatinIME extends InputMethodService implements
         }
 
         updateKeyboardOptions();
+        if (!sKeyboardSettings.gamepadLayout) {
+            // Leaving the gamepad layout must not leave the pad on screen: closing it
+            // also brings the keys back, because the pad restores them when it goes.
+            // The suggestion strip belongs to the keys, so it comes back with them.
+            GamepadPanel.dismiss();
+            setCandidatesViewShown(isPredictionOn());
+        }
         if (needReload) {
             mKeyboardSwitcher.makeKeyboards(true);
         }

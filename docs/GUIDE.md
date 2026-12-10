@@ -143,7 +143,7 @@ The eight hub screens:
 | Screen | What lives there |
 | --- | --- |
 | **Theme & background** | Themes, Appearance Studio, background images, background animations, dimming, key-press effects, accent colour, RGB lighting |
-| **Layout & sizing** | Keyboard mode and height for portrait and landscape, QWERTY/AZERTY/Dvorak, one-handed mode, label and suggestion scaling, fifth-row height, settings and voice keys |
+| **Layout & sizing** | Keyboard shape and letter layout for portrait and landscape, height, one-handed mode, label and suggestion scaling, fifth-row height, settings and voice keys |
 | **Keys & remapping** | Per-layer key remapping, key glyph, style, colour, font, bold, letter spacing, hints, radius, opacity, shadow, font library, long-press controls |
 | **Typing & prediction** | Languages, suggestions, autocorrect strength, recorrection, terminal-safe typing, speech |
 | **Gesture and key actions** | Swipe gestures and hardware volume-key actions |
@@ -184,8 +184,8 @@ in **Layout & sizing**.
 **Commands key.** The key with the ring icon on the bottom row opens the extra
 panels: macro panel, emoji, clipboard, gamepad and settings.
 
-**Gamepad key.** The **GP** key next to the commands key opens the controller
-pad in one tap. See [Gamepad panel](#gamepad-panel).
+**Gamepad layout.** Choose **Gamepad** in **Layout & sizing** to open the
+controller pad over the keys. See [Gamepad panel](#gamepad-panel).
 
 ---
 
@@ -254,10 +254,10 @@ Notes:
 
 Open **Layout & sizing**.
 
-- **Keyboard mode, portrait / landscape**: Full five-row, Compact, Phone, or the
-  symbols layout. Portrait and landscape are set separately.
-- **Keyboard layout**: QWERTY, AZERTY or Dvorak for the five-row keyboard.
-  AZERTY and Dvorak are not available for every compact or phone board.
+- **Keyboard mode, portrait / landscape**: one list per orientation with every
+  shape and letter arrangement: 4-row Gingerbread, 5-row compact (US QWERTY
+  labels only), 5-row full QWERTY, 5-row full AZERTY, 5-row full Dvorak and
+  Gamepad.
 - **One-handed mode**: Off, Left or Right. The key grid keeps 88% of the width
   and sits against the chosen edge, leaving the other side clear for your thumb.
   Letter boards drop the 1–0 row by default and spread that height over the other
@@ -430,10 +430,19 @@ The emoji data is derived from Unicode data and is used under the Unicode Licens
 
 ## Gamepad panel
 
-Tap the **GP** key on the bottom row. On the 5-row layout it sits between the
-settings key and the space bar. The command panels also list **Gamepad**.
+Choose **Gamepad** in **Layout & sizing**, for portrait or landscape. The pad
+then stands in for the keys each time the keyboard shows: it covers the whole
+keyboard area, and the keys are not visible behind it. The ⌘ command panels also
+list **Gamepad**, for a one-off open on any layout.
 
-**Back to keyboard** at the bottom of the pad returns to typing.
+The layout pad has no close button on purpose, so a stray tap cannot change the
+layout you picked. Its **Settings** button opens **Layout & sizing**, where you
+choose another layout to type again. The one-off pad from the ⌘ panel keeps
+**Close** and **Back to keyboard**.
+
+In landscape the keyboard is much shorter than the pad, so the pad is built at a
+smaller scale. It always stays inside the keyboard area and never covers the app
+above the keys.
 
 Every button sends a real `KEYCODE_BUTTON_*` or `KEYCODE_DPAD_*` event through the
 input connection. You can choose the glyph set (Xbox, Switch, PlayStation), the
@@ -485,7 +494,7 @@ method** and choose it.
 **One-handed mode** is on. Set it to **Off** in **Layout & sizing**.
 
 **Keys type the wrong letter.**
-Check **Layout & sizing → Keyboard layout**. AZERTY and Dvorak move the letters
+Check **Layout & sizing → Keyboard mode**. AZERTY and Dvorak move the letters
 on purpose. If it happens only near the edge of a key, note the layout, mode and
 Android version and open an issue.
 

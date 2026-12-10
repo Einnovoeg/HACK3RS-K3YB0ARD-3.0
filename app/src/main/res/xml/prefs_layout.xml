@@ -28,15 +28,6 @@
             android:title="@string/title_keyboard_mode_landscape" />
 
         <org.pocketworkstation.pckeyboard.AutoSummaryListPreference android:layout="@layout/preference_hk"
-            android:defaultValue="@string/default_key_layout"
-            android:entries="@array/key_layout_entries"
-            android:entryValues="@array/key_layout_values"
-            android:icon="@drawable/ic_hk_glyph"
-            android:key="pref_key_layout"
-            android:persistent="true"
-            android:title="@string/title_key_layout" />
-
-        <org.pocketworkstation.pckeyboard.AutoSummaryListPreference android:layout="@layout/preference_hk"
             android:defaultValue="@string/default_one_handed"
             android:entries="@array/one_handed_entries"
             android:entryValues="@array/one_handed_values"

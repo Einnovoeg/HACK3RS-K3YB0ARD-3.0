@@ -2,12 +2,37 @@
 
 ## [Unreleased]
 
-### Gamepad reachable in one tap
+### Gamepad is a layout
 
-- **GP key** on the bottom row of the 5-row compact board and the 4-row qwerty
-  board, next to the settings key. Before this, the gamepad panel could only be
-  opened from the command panels or the command key of the full board, so most
-  layouts had no way to reach it.
+- **The GP key is gone.** The gamepad now has its own entry in
+  **Settings → Layout**. Choose **Gamepad** for portrait or landscape and the pad
+  stands in for the keys each time the keyboard shows. The ⌘ command panel still
+  lists **Gamepad** for a one-off open.
+- **Nothing shows behind the pad.** The layout pad covers the whole keyboard
+  area and the keys under it are drawn transparent, so the letters no longer show
+  through a see-through theme.
+- **Pad buttons reach the app again.** The pad held on to the input connection it
+  found when it opened, and that connection was already dead for the layout pad, so
+  A/B/X/Y and the d-pad sent nothing. The connection is now read at every press.
+- **Command panel Gamepad row fixed.** The one-off pad took window focus, and a
+  focused popup with no editor makes Android hide the keyboard, which closed the
+  pad at once. Both pad modes now open without focus, so the row opens the pad
+  again, and **Close**, **Back to keyboard** and Back all leave it.
+- **The pad stays inside the keyboard area.** A landscape keyboard is much
+  shorter than the pad, so the pad is built at a smaller scale there. It no
+  longer covers the app above the keys.
+- **No accidental way out of the layout pad.** **Close** and **Back to keyboard**
+  are gone from the pad when it is the chosen layout, so a tap cannot drop you into
+  a keyboard you did not pick. A **Settings** button on the pad opens **Layout &
+  sizing**, where you choose another layout to type again. The one-off pad from the
+  ⌘ panel keeps both buttons.
+
+### One layout list per orientation
+
+- **More layouts to choose.** The portrait and landscape lists now hold every
+  choice: 4-row Gingerbread, 5-row compact, 5-row full QWERTY, 5-row full
+  AZERTY, 5-row full Dvorak and Gamepad. The separate keyboard layout row is
+  gone, so one list sets both the shape and the letter arrangement.
 
 ### Accent strip opens on an accent
 
@@ -35,8 +60,11 @@
 - **The suggestion strip fits the screen.** A full row of short suggestions is
   squeezed to the width of the view, so the last glyph is no longer cut off.
 
-Verified on a Pixel 11 with Android 17: the GP key opens the pad, and the hint
-and suggestion glyphs at the right edge are complete.
+Verified on a Pixel 11 with Android 17: the hint and suggestion glyphs at the
+right edge are complete, the Gamepad layout shows the pad alone with no keys or
+suggestion strip behind it, and in landscape the pad fits the keyboard area
+without covering the app above it. Checked on a moto g 2025 with Android 16: the
+Gamepad layout opens the pad, and choosing a 5-row layout brings the keys back.
 
 ## [3.0.0] - 2026-12-09
 

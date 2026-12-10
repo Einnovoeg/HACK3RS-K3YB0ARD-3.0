@@ -90,6 +90,8 @@ public final class GlobalKeyboardSettings {
     public int keyboardMode = 0;
     /** 0 = QWERTY, 1 = AZERTY, 2 = Dvorak; selects the full-mode letter layout. */
     public int keyboardLayout = 0;
+    /** True when the chosen layout is the gamepad, which opens over the keys. */
+    public boolean gamepadLayout = false;
     public boolean useExtension = false;
     //
     // Read by LatinKeyboardView and KeyboardSwitcher
@@ -190,14 +192,6 @@ public final class GlobalKeyboardSettings {
             public void set(String val) { keyboardModeLandscape = parseInt(val, 2); }
             public String getDefault() { return res.getString(R.string.default_keyboard_mode_landscape); }
             public int getFlags() { return FLAG_PREF_RESET_KEYBOARDS | FLAG_PREF_RESET_MODE_OVERRIDE; }
-        });
-
-        addStringPref("pref_key_layout", new StringPref() {
-            public void set(String val) { keyboardLayout = parseInt(val, 0); }
-            public String getDefault() { return "0"; }
-            // A different layout means different key files, so drop the cached keyboards
-            // and rebuild the view that shows them.
-            public int getFlags() { return FLAG_PREF_RESET_KEYBOARDS | FLAG_PREF_RECREATE_INPUT_VIEW; }
         });
 
         addStringPref("pref_one_handed", new StringPref() {

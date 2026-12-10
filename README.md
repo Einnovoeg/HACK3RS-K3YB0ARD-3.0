@@ -146,8 +146,11 @@ See [DEPENDENCIES.md](DEPENDENCIES.md) for the full dependency and version list.
 - **Gesture typing is not included** — this is a precision keyboard, not a
   swipe-typing keyboard.
 - **Height:** drag the top edge of the keyboard, or use Settings → Keyboard height.
-- **Gamepad:** tap the **GP** key on the bottom row. The controller opens over
-  the keyboard; **Back to keyboard** returns. Every button sends a real
+- **Gamepad:** choose **Gamepad** in Settings → Layout, for portrait or
+  landscape. The controller takes the place of the keys, and the keys are not
+  visible behind it. The **Settings** button on the pad opens Layout & sizing,
+  where you choose another layout to type again. In landscape the pad is built
+  smaller, so it stays inside the keyboard area. Every button sends a real
   `KEYCODE_BUTTON_*` / `KEYCODE_DPAD_*` event. Enter ↑ ↑ ↓ ↓ ← → ← → B A for a
   surprise.
 
