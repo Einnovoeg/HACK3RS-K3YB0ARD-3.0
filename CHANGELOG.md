@@ -2,6 +2,13 @@
 
 ## [3.0.0] - 2026-12-10
 
+**The gamepad is experimental. It does not work in games.** It opens over a text
+field only. A game does not open the keyboard, so the pad does not appear in a
+game, and its buttons cannot send a key to a game. Games that read the physical
+controller API do not see the pad. In a text field the pad reacts to A, B, X, Y
+and the d-pad; SELECT, START, LT, RT, LB and RB send their key codes, but a text
+field ignores them.
+
 ### Gamepad is a layout
 
 - **The GP key is gone.** The gamepad now has its own entry in
