@@ -6,6 +6,20 @@ plugins {
 // in the project instead of a possibly space-constrained ~/.m2.
 def robolectricRepo = new File(rootDir, '.robolectric-m2')
 
+// Release signing. The keystore and its passwords stay outside the repository.
+// Point KEYSTORE_PROPERTIES at the properties file, or use the default path.
+// Without the file the release build stays unsigned and nothing else changes.
+def keystorePropsFile = new File(
+        System.getenv('KEYSTORE_PROPERTIES')
+                ?: new File(System.getProperty('user.home'), 'keystores/hack3rs-keyboard-release.properties').path)
+def keystoreProps = new Properties()
+def hasReleaseSigning = keystorePropsFile.isFile()
+if (hasReleaseSigning) {
+    keystorePropsFile.withInputStream { keystoreProps.load(it) }
+} else {
+    logger.lifecycle("No keystore at ${keystorePropsFile.path}; the release APK will be unsigned.")
+}
+
 android {
     namespace 'org.pocketworkstation.pckeyboard'
     compileSdk 37
@@ -36,11 +50,25 @@ android {
         }
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            release {
+                storeFile file(keystoreProps.storeFile)
+                storePassword keystoreProps.storePassword
+                keyAlias keystoreProps.keyAlias
+                keyPassword keystoreProps.keyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
         }
         // Side-by-side benchmark build. The .qa suffix keeps on-device
         // measurements from touching the installed release package or its data.

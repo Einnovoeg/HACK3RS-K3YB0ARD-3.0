@@ -88,7 +88,7 @@ sha256sum -c hack3rs-keyboard-3.0.0.apk.sha256       # Linux
 
 Both commands should print `hack3rs-keyboard-3.0.0.apk: OK`. The expected
 SHA-256 is
-`8398e3e1ff870eda0a6883248fb90ae047df89c6f4c8002690adce7ad9aac43e`.
+`d5fc66f2542066852a292d410b6fa9402d903a981220b7973374ceec8b836006`.
 
 ### With Obtainium
 

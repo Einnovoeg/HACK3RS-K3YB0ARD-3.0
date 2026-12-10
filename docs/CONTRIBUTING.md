@@ -24,6 +24,28 @@ Install the debug APK with `adb install -r app/build/outputs/apk/debug/app-debug
 then enable the keyboard in **Settings → System → Languages & input → On-screen
 keyboard → Manage keyboards**.
 
+### Release build
+
+The release variant is minified and signed with a key that stays outside the
+repository. Make a keystore and a properties file on the build machine:
+
+```properties
+storeFile=/absolute/path/to/hack3rs-keyboard-release.jks
+storePassword=…
+keyAlias=hack3rs-keyboard
+keyPassword=…
+```
+
+The default path is `~/keystores/hack3rs-keyboard-release.properties`. Set
+`KEYSTORE_PROPERTIES` to use another file. Then run:
+
+```bash
+./gradlew :app:assembleRelease
+```
+
+The signed APK is `app/build/outputs/apk/release/app-release.apk`. Without the
+properties file the build succeeds and the APK is unsigned.
+
 ## Testing
 
 The public source tree intentionally contains no test sources or test-only jars.
